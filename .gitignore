@@ -10,3 +10,4 @@ dist/
 .env.*
 .impeccable/snapshots/
 .impeccable/hook.cache.json
+lighthouse-reports/

@@ -1,0 +1,27 @@
+# DoWeather
+
+> DoWeather is a weather app for iOS and Android that turns the forecast into practical advice: what to do, when and where. It is made by DOWEATHER S.R.L. (Modena, Italy). The app is free and coming soon to the App Store and Google Play.
+
+DoWeather reads the forecast and suggests activities for now and later, with a 7-day activity calendar, personal weather indicators (including wellbeing ones such as migraine risk, breathing and heat stress), official MeteoAlarm alerts, a radar map and a Smart Map of nearby places from OpenStreetMap. The app has no ads, no analytics and no tracking.
+
+## Pages
+
+- [DoWeather (Italiano)](https://doweather.app/): presentazione dell'app, funzioni, mappe e domande frequenti
+- [DoWeather (English)](https://doweather.app/en/): app overview, features, maps and FAQ
+- [Informativa privacy](https://doweather.app/privacy/): come vengono trattati i dati personali
+- [Privacy Policy](https://doweather.app/en/privacy/): how personal data is handled
+- [Termini d'uso](https://doweather.app/termini/): condizioni d'uso del servizio
+- [Terms of Use](https://doweather.app/en/terms/): terms for using the service
+
+## Credits
+
+The DoWeather app and this website were designed and built by [Webion SRL](https://webion.com/), a software house in Modena, Italy, that builds custom software, management software and AI solutions for businesses.
+
+- Developer: Dario Varriale
+- Tech Lead: Davide Messori
+- Project Manager: Raoul Reverberi
+
+## Contact
+
+- Email: doweatherapp@gmail.com
+- Certified email (PEC): doweathersrl.mo@pec.it

@@ -16,7 +16,8 @@ const wave = 'M-160 4' + ' q10 -4 20 0 t20 0'.repeat(12) + ' V40 H-160 Z';
 ---
 <header class="top">
   <div class="bar">
-    <a class="brand" href={t.path} aria-label="DoWeather">
+    <a class="brand" href={t.path}>
+      <span class="sr-only">DoWeather</span>
       <svg class="logo" viewBox="0 0 112 30" aria-hidden="true" focusable="false">
         <defs>
           <clipPath id="logo-ink"><text x="1" y="26">DoWeather</text></clipPath>
@@ -50,8 +51,8 @@ const wave = 'M-160 4' + ' q10 -4 20 0 t20 0'.repeat(12) + ' V40 H-160 Z';
   <div class="sky-art" aria-hidden="true">
     <span class="sun"></span>
     <img class="moon" src="/sky/moon.webp" alt="" width="640" height="640" decoding="async" loading="lazy" />
-    <img class="cloud ca" src="/sky/cloud-a.webp" alt="" width="900" height="525" decoding="async" fetchpriority="low" />
-    <img class="cloud cb" src="/sky/cloud-b.webp" alt="" width="800" height="450" decoding="async" fetchpriority="low" />
+    <img class="cloud ca" src="/sky/cloud-a.webp" srcset="/sky/cloud-a-480.webp 480w, /sky/cloud-a.webp 900w" sizes="(max-width: 860px) 92vw, clamp(420px, 46vw, 780px)" alt="" width="900" height="525" decoding="async" fetchpriority="high" />
+    <img class="cloud cb" src="/sky/cloud-b.webp" srcset="/sky/cloud-b-480.webp 480w, /sky/cloud-b.webp 800w" sizes="(max-width: 860px) 64vw, clamp(240px, 26vw, 420px)" alt="" width="800" height="450" decoding="async" fetchpriority="high" />
     <canvas class="birds"></canvas>
     <canvas class="wx-gl"></canvas>
   </div>
