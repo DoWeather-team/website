@@ -1,0 +1,240 @@
+---
+// The one page every missing address lands on, at any depth and in either language.
+// A bulletin for a place that is not there: the hour's sky, a "404" lost in a fog bank
+// that drifts on its own and thins wherever the visitor passes a hand over it.
+// Both languages are in the markup; notFoundScript picks one from the URL before paint.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { it } from '../i18n/it';
+import { notFoundScript } from '../scripts/inline';
+
+// Fog bank: top % of the band, width (vw), texture, flipped, drift seconds, start offset 0..1.
+const fog = [
+  { top: -6, w: 46, src: 'a', flip: false, dur: 96, at: 0.08 },
+  { top: 22, w: 38, src: 'b', flip: true, dur: 74, at: 0.42 },
+  { top: 4, w: 30, src: 'b', flip: false, dur: 118, at: 0.63 },
+  { top: 30, w: 52, src: 'a', flip: true, dur: 88, at: 0.86 },
+  { top: 12, w: 34, src: 'a', flip: false, dur: 132, at: 0.27 },
+];
+const tex = {
+  a: { src: '/sky/cloud-a.webp', srcset: '/sky/cloud-a-480.webp 480w, /sky/cloud-a.webp 900w', w: 900, h: 525 },
+  b: { src: '/sky/cloud-b.webp', srcset: '/sky/cloud-b-480.webp 480w, /sky/cloud-b.webp 800w', w: 800, h: 450 },
+};
+---
+<Base
+  t={it}
+  page={{
+    title: 'Pagina non trovata · DoWeather',
+    description: 'La pagina che cerchi non esiste o è stata spostata.',
+    path: '/404/',
+    alt: { it: '/', en: '/en/' },
+    noindex: true,
+  }}
+>
+  <script is:inline set:html={notFoundScript} />
+
+  <main id="main" class="nf">
+    <div class="sky-art" aria-hidden="true">
+      <span class="sun"></span>
+      <img class="moon" src="/sky/moon.webp" alt="" width="640" height="640" decoding="async" loading="lazy" />
+    </div>
+
+    <header class="bar wrap">
+      <a class="brand" href="/" data-l="it">DoWeather</a>
+      <a class="brand" href="/en/" data-l="en">DoWeather</a>
+      <p class="mono no"><span data-l="it">Bollettino n.</span><span data-l="en">Bulletin no.</span> 404</p>
+    </header>
+
+    <div class="stage" aria-hidden="true">
+      <p class="digits"><span style="--i:0">4</span><em style="--i:1">0</em><span style="--i:2">4</span></p>
+      <div class="fog">
+        <span class="haze"></span>
+        {fog.map((c) => (
+          <img
+            class="puff"
+            src={tex[c.src].src}
+            srcset={tex[c.src].srcset}
+            sizes={`${c.w}vw`}
+            alt=""
+            width={tex[c.src].w}
+            height={tex[c.src].h}
+            decoding="async"
+            style={`--top:${c.top}%;--w:${c.w}vw;--dur:${c.dur}s;--at:${c.at};--flip:${c.flip ? -1 : 1}`}
+          />
+        ))}
+      </div>
+    </div>
+
+    <div class="wrap horizon">
+      <div class="msg">
+        <p class="note"><span data-l="it">Errore 404 · pagina non trovata</span><span data-l="en">Error 404 · page not found</span></p>
+        <h1>
+          <span data-l="it">Nebbia fitta <em>su questa pagina.</em></span>
+          <span data-l="en">Thick fog <em>over this page.</em></span>
+        </h1>
+        <p class="lead">
+          <span data-l="it">L’indirizzo che cerchi non esiste, o non c’è più. Il resto del sito è sereno.</span>
+          <span data-l="en">The address you’re looking for doesn’t exist, or isn’t here any more. The rest of the site is clear.</span>
+        </p>
+        <p class="acts">
+          <a class="btn" href="/" data-l="it">Torna alla home<Icon name="arrow-right" size={18} /></a>
+          <a class="btn" href="/en/" data-l="en">Back to the home page<Icon name="arrow-right" size={18} /></a>
+        </p>
+      </div>
+
+      <dl class="slip">
+        <div class="k mono"><Icon name="alert-triangle" size={15} stroke={2} /><span data-l="it">Bollettino · adesso</span><span data-l="en">Bulletin · now</span></div>
+        <div><dt class="mono"><span data-l="it">Località</span><span data-l="en">Location</span></dt><dd class="path" data-path>—</dd></div>
+        <div><dt class="mono"><span data-l="it">Visibilità</span><span data-l="en">Visibility</span></dt><dd><span data-l="it">meno di 1 m</span><span data-l="en">under 1 m</span></dd></div>
+        <div><dt class="mono"><span data-l="it">Consiglio</span><span data-l="en">Advice</span></dt><dd><span data-l="it">rientra: in home il cielo è sereno.</span><span data-l="en">head home, the sky is clear there.</span></dd></div>
+      </dl>
+    </div>
+
+    <p class="foot wrap mono">
+      <span class="hint" aria-hidden="true"><span data-l="it">Passa sopra la nebbia per diradarla</span><span data-l="en">Pass over the fog to clear it</span></span>
+      <span>© {new Date().getFullYear()} DOWEATHER S.R.L.</span>
+    </p>
+  </main>
+</Base>
+
+<script>
+  // The visitor's hand thins the fog: a soft hole follows the pointer with a little lag,
+  // and closes again once the pointer leaves. Purely decorative; nothing depends on it.
+  const fog = document.querySelector<HTMLElement>('.fog');
+  if (fog) {
+    let x = 0, y = 0, tx = 0, ty = 0, k = 0, tk = 0, raf = 0;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = () => {
+      const e = still ? 1 : 0.14;
+      x += (tx - x) * e; y += (ty - y) * e; k += (tk - k) * (still ? 1 : 0.06);
+      fog.style.setProperty('--mx', `${x.toFixed(1)}px`);
+      fog.style.setProperty('--my', `${y.toFixed(1)}px`);
+      fog.style.setProperty('--k', k.toFixed(3));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tk - k) > 0.5 || Math.abs(tk - k) > 0.002 ? requestAnimationFrame(frame) : 0;
+    };
+    const aim = (ev: PointerEvent) => {
+      const r = fog.getBoundingClientRect();
+      tx = ev.clientX - r.left; ty = ev.clientY - r.top;
+      if (tk === 0) { x = tx; y = ty; }
+      tk = 1;
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const stage = fog.parentElement!;
+    stage.addEventListener('pointermove', aim);
+    stage.addEventListener('pointerdown', aim);
+    const leave = () => { tk = 0; if (!raf) raf = requestAnimationFrame(frame); };
+    stage.addEventListener('pointerleave', leave);
+    stage.addEventListener('pointercancel', leave);
+  }
+</script>
+
+<style>
+  /* The whole page is sky: same field, same hour, same sun as the home page. */
+  .nf {
+    position: relative; overflow: clip;
+    min-height: 100svh;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
+    background: var(--sky); color: var(--sky-ink);
+  }
+  :global(html[lang='en']) [data-l='it'], :global(html:not([lang='en'])) [data-l='en'] { display: none; }
+
+  .sky-art { position: absolute; inset: 0; pointer-events: none; }
+  .sun, .moon {
+    position: absolute;
+    left: calc(8% + 84% * var(--sun-t, 0.5));
+    top: calc(52% - 40% * sin(var(--sun-t, 0.5) * 180deg));
+    translate: -50% -50%;
+    animation: rise 2.6s var(--ease-out) backwards;
+  }
+  .sun {
+    width: clamp(110px, 13vw, 180px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0 38%, #fffaf0 46%, rgb(255 244 214 / 0.85) 52%, rgb(255 255 255 / 0.35) 60%, rgb(255 255 255 / 0) 72%);
+  }
+  .sun::before, .sun::after { content: ''; position: absolute; border-radius: 50%; }
+  .sun::before { inset: -70%; background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0 14%, rgb(255 255 255 / 0.14) 34%, rgb(255 255 255 / 0) 64%); }
+  .sun::after { inset: -260%; background: radial-gradient(circle, rgb(255 255 255 / 0.16) 0 8%, rgb(255 255 255 / 0) 50%); }
+  .moon { display: none; width: clamp(80px, 9vw, 124px); height: auto; filter: drop-shadow(0 0 28px rgb(255 250 230 / 0.35)); }
+  :global(html[data-sky='night']) .sun { display: none; }
+  :global(html[data-sky='night']) .moon { display: block; }
+  :global(html[data-sky='sunset']) .sun, :global(html[data-sky='dawn']) .sun { background: radial-gradient(circle, #fffdf2 0 36%, #ffe7b8 46%, rgb(255 214 150 / 0.7) 54%, rgb(255 200 140 / 0) 72%); }
+  @keyframes rise { from { translate: -50% 30%; opacity: 0; } }
+
+  .bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; border-bottom: 1px solid currentColor; }
+  .brand { font: 400 1.875rem/1 var(--font-display); text-decoration: none; letter-spacing: -0.01em; }
+
+  /* The number, and the fog bank rolling across it. */
+  .stage { position: relative; z-index: 1; display: grid; place-items: center; min-height: clamp(220px, 40vw, 460px); touch-action: pan-y; }
+  .digits {
+    display: flex; gap: 0.02em;
+    font: 400 clamp(9rem, 34vw, 26rem)/0.8 var(--font-display);
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+  .digits > * { display: block; animation: surface 1.4s var(--ease-out) backwards; animation-delay: calc(0.15s + var(--i) * 0.12s); }
+  .digits em { font-style: italic; padding-right: 0.04em; }
+  @keyframes surface { from { opacity: 0; translate: 0 18%; filter: blur(14px); } }
+
+  .fog {
+    --mx: -999px; --my: -999px; --k: 0;
+    position: absolute; inset: 0; overflow: clip; pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent 0 calc(var(--k) * 70px), #000 calc(var(--k) * 230px + 1px));
+    mask-image: radial-gradient(circle at var(--mx) var(--my), transparent 0 calc(var(--k) * 70px), #000 calc(var(--k) * 230px + 1px));
+    animation: settle 2.2s var(--ease-out) 0.5s backwards;
+  }
+  @keyframes settle { from { opacity: 0; } }
+  /* A standing veil, so the bank never thins to nothing between two clouds. */
+  .haze { position: absolute; inset: 4% -10%; background: radial-gradient(46% 44% at 50% 52%, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.42) 45%, rgb(255 255 255 / 0.12) 72%, transparent 84%); filter: blur(6px); }
+  .puff {
+    position: absolute; left: 0; top: var(--top); width: var(--w); height: auto; max-width: none;
+    scale: var(--flip) 1;
+    animation: drift var(--dur) linear infinite;
+    animation-delay: calc(var(--dur) * var(--at) * -1);
+  }
+  @keyframes drift { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+  :global(html[data-sky='sunset']) .puff, :global(html[data-sky='dawn']) .puff { mix-blend-mode: luminosity; filter: brightness(1.08) contrast(1.05); }
+  :global(html[data-sky='night']) .puff { mix-blend-mode: screen; filter: saturate(0) brightness(0.75); opacity: 0.45; }
+  :global(html[data-sky='night']) .haze { opacity: 0.3; }
+  :global(html[data-sky='sunset']) .haze, :global(html[data-sky='dawn']) .haze { opacity: 0.8; }
+
+  /* Below the bank: the answer, and the bulletin slip. */
+  .horizon {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: clamp(28px, 5vw, 72px); align-items: end;
+    padding-block: clamp(20px, 3vw, 36px) clamp(28px, 4vw, 48px);
+    border-top: 1px solid currentColor;
+    animation: surface 1.2s var(--ease-out) 0.55s backwards;
+  }
+  .msg { display: grid; gap: 20px; }
+  .note { color: inherit; opacity: 0.8; }
+  h1 { font-size: clamp(2.75rem, 6.2vw, 5rem); max-width: 14ch; }
+  .lead { color: inherit; opacity: 0.86; }
+  .acts { margin-top: 6px; }
+
+  .slip {
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 14px 18px 6px;
+    box-shadow: 0 18px 40px -24px rgb(8 16 32 / 0.5);
+    rotate: -1.2deg;
+  }
+  .slip .k { display: flex; align-items: center; gap: 8px; color: var(--ink); background: #f2c94c; margin: -14px -18px 4px; padding: 9px 18px; border-bottom: 1px solid var(--ink); }
+  .slip > div:not(.k) { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); align-items: baseline; }
+  .slip > div:last-child { border-bottom: 0; }
+  .slip dt { color: var(--ink-2); font-size: 0.75rem; }
+  .slip dd { margin: 0; font: 400 1.25rem/1.15 var(--font-display); text-wrap: balance; }
+  .slip .path { font: 500 0.875rem/1.35 var(--font-mono); overflow-wrap: anywhere; }
+
+  .foot { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 16px; padding-block: 16px 22px; border-top: 1px solid currentColor; font-weight: 400; }
+  .hint::before { content: '↖ '; }
+  @media (hover: none) { .hint { visibility: hidden; } }
+
+  @media (max-width: 860px) {
+    .horizon { grid-template-columns: 1fr; align-items: start; }
+    .slip { rotate: 0deg; max-width: 26rem; }
+    .stage { min-height: clamp(200px, 62vw, 340px); }
+    .digits { font-size: clamp(8rem, 46vw, 15rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .puff { animation: none; transform: translateX(calc((100vw + 100%) * var(--at) - 100%)); }
+  }
+</style>

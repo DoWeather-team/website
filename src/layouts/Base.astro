@@ -5,7 +5,7 @@ import { skyScript, scriptHashes } from '../scripts/inline';
 
 // A sub-page (legal) passes its own title, description, path and the paths of its two
 // language versions; the home page passes nothing and keeps the app/FAQ structured data.
-interface Page { title: string; description: string; path: string; alt: { it: string; en: string } }
+interface Page { title: string; description: string; path: string; alt: { it: string; en: string }; noindex?: boolean }
 interface Props { t: Dict; page?: Page }
 const { t, page } = Astro.props;
 
@@ -89,10 +89,14 @@ const csp = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="it" href={`${site}${alt.it}`} />
-    <link rel="alternate" hreflang="en" href={`${site}${alt.en}`} />
-    <link rel="alternate" hreflang="x-default" href={`${site}${alt.it}`} />
+    {page?.noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="it" href={`${site}${alt.it}`} />
+        <link rel="alternate" hreflang="en" href={`${site}${alt.en}`} />
+        <link rel="alternate" hreflang="x-default" href={`${site}${alt.it}`} />
+      </>
+    )}
     <meta name="theme-color" content="#4f97e8" />
     <meta name="color-scheme" content="light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />

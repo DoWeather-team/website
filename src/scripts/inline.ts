@@ -6,5 +6,9 @@ export const skyScript = `(function(){try{var d=new Date(),h=d.getHours()+d.getM
 // Sky dial: lets the visitor try the other skies; marks the one matching their hour.
 export const dialScript = `(function(){var r=document.documentElement,b=document.querySelectorAll('[data-set-sky]'),m=document.querySelector('meta[name="theme-color"]'),c={dawn:'#f3a46f',day:'#4f97e8',sunset:'#e5704a',night:'#0c1838'};function sync(){b.forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.setSky===r.dataset.sky));var n=x.querySelector('.now');if(n)n.hidden=x.dataset.setSky!==r.dataset.skyNow});if(m)m.setAttribute('content',c[r.dataset.sky]||c.day)}b.forEach(function(x){x.addEventListener('click',function(){r.dataset.sky=x.dataset.setSky;sync()})});sync();try{var w=document.querySelector('[data-when]'),d=new Date(),l=r.lang||'it';if(w)w.textContent=d.toLocaleDateString(l,{weekday:'long',day:'numeric',month:'long'})+' · '+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'})}catch(e){}})();`;
 
+// 404 page: one file answers every missing address, so it reads the language from the URL
+// before first paint, and later shows the visitor the address that was not found.
+export const notFoundScript = `(function(){var r=document.documentElement,p=location.pathname,en=/^\\/en(\\/|$)/.test(p);if(en){r.lang='en';document.title='Page not found · DoWeather'}document.addEventListener('DOMContentLoaded',function(){var t=p;try{t=decodeURI(p)}catch(x){}t=t.length>40?t.slice(0,39)+'…':t;var e=document.querySelectorAll('[data-path]');for(var i=0;i<e.length;i++)e[i].textContent=t})})();`;
+
 const hash = (src: string) => `'sha256-${createHash('sha256').update(src).digest('base64')}'`;
-export const scriptHashes = [hash(skyScript), hash(dialScript)];
+export const scriptHashes = [hash(skyScript), hash(dialScript), hash(notFoundScript)];
