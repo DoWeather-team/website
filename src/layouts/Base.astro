@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import type { Dict } from '../i18n/it';
+import { skyScript, scriptHashes } from '../scripts/inline';
+
+// A sub-page (legal) passes its own title, description, path and the paths of its two
+// language versions; the home page passes nothing and keeps the app/FAQ structured data.
+interface Page { title: string; description: string; path: string; alt: { it: string; en: string } }
+interface Props { t: Dict; page?: Page }
+const { t, page } = Astro.props;
+
+const site = 'https://doweather.app';
+const title = page?.title ?? t.meta.title;
+const description = page?.description ?? t.meta.description;
+const alt = page?.alt ?? { it: '/', en: '/en/' };
+const canonical = new URL(page?.path ?? t.path, site).href;
+const ogImage = new URL(`/og-${t.lang}.png`, site).href;
+
+const org = {
+  '@type': 'Organization',
+  '@id': `${site}/#org`,
+  name: 'DOWEATHER S.R.L.',
+  brand: 'DoWeather',
+  url: site,
+  email: 'doweatherapp@gmail.com',
+  vatID: 'IT04276500362',
+  taxID: '04276500362',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Viale Gaetano Moreali 11',
+    postalCode: '41124',
+    addressLocality: 'Modena',
+    addressRegion: 'MO',
+    addressCountry: 'IT',
+  },
+};
+const home = [
+  {
+    '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    url: site,
+    name: 'DoWeather',
+    inLanguage: ['it-IT', 'en'],
+    publisher: { '@id': `${site}/#org` },
+  },
+  {
+    '@type': 'MobileApplication',
+    name: 'DoWeather',
+    operatingSystem: 'iOS, Android',
+    applicationCategory: 'WeatherApplication',
+    inLanguage: ['it', 'en', 'es', 'fr', 'de'],
+    description: t.meta.description,
+    publisher: { '@id': `${site}/#org` },
+  },
+  {
+    '@type': 'FAQPage',
+    inLanguage: t.lang,
+    mainEntity: t.faq.items.map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+  },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': page
+    ? [org, { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, inLanguage: t.lang, publisher: { '@id': `${site}/#org` } }]
+    : [org, ...home],
+};
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' ${scriptHashes.join(' ')}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+---
+<!doctype html>
+<html lang={t.lang} data-sky="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="it" href={`${site}${alt.it}`} />
+    <link rel="alternate" hreflang="en" href={`${site}${alt.en}`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}${alt.it}`} />
+    <meta name="theme-color" content="#4f97e8" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DoWeather" />
+    <meta property="og:locale" content={t.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline set:html={skyScript} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <slot />
+  </body>
+</html>

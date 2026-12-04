@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T11:08:50Z",
+  "title": "Design System: DoWeather",
+  "extensions": {
+    "colorMeta": {
+      "sky-day": {
+        "role": "primary",
+        "displayName": "Open Day Blue",
+        "canonical": "oklch(66.7% 0.141 253.0)",
+        "tonalRamp": [
+          "#000a25",
+          "#00244b",
+          "#094076",
+          "#1d5ea3",
+          "#3c7fca",
+          "#6aa2e3",
+          "#9bc8fd",
+          "#d1f2ff"
+        ],
+        "cssVar": "--sky (day default)"
+      },
+      "sky-day-ink": {
+        "role": "primary",
+        "displayName": "Deep Zenith Navy",
+        "canonical": "oklch(25.5% 0.089 263.6)",
+        "tonalRamp": [
+          "#040a1c",
+          "#16233e",
+          "#2d3f63",
+          "#465d8b",
+          "#637db0",
+          "#889fcb",
+          "#b1c5ea",
+          "#e1efff"
+        ],
+        "cssVar": "--sky-ink (day and dawn)"
+      },
+      "sky-dawn": {
+        "role": "primary",
+        "displayName": "Dawn Apricot",
+        "canonical": "oklch(78.5% 0.116 54.1)",
+        "tonalRamp": [
+          "#1b0400",
+          "#3d1800",
+          "#623006",
+          "#8a4b19",
+          "#af6a38",
+          "#cc8f66",
+          "#ebb897",
+          "#ffe6ce"
+        ]
+      },
+      "sky-sunset": {
+        "role": "primary",
+        "displayName": "Sunset Ember",
+        "canonical": "oklch(67.6% 0.155 38.5)",
+        "tonalRamp": [
+          "#210000",
+          "#470b00",
+          "#702103",
+          "#9c3915",
+          "#c45835",
+          "#df8264",
+          "#fcae95",
+          "#ffdfcc"
+        ]
+      },
+      "sky-sunset-ink": {
+        "role": "primary",
+        "displayName": "Burnt Wine",
+        "canonical": "oklch(20.5% 0.052 9.0)",
+        "tonalRamp": [
+          "#140709",
+          "#311e21",
+          "#52373b",
+          "#755358",
+          "#987177",
+          "#b69499",
+          "#d8bcbf",
+          "#fee8eb"
+        ]
+      },
+      "sky-night": {
+        "role": "primary",
+        "displayName": "Night Ink Blue",
+        "canonical": "oklch(21.9% 0.065 265.8)",
+        "tonalRamp": [
+          "#060b18",
+          "#1b2337",
+          "#333f5a",
+          "#4e5d7f",
+          "#6c7da2",
+          "#8f9ebf",
+          "#b8c4df",
+          "#e5efff"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Bulletin Paper",
+        "canonical": "oklch(95.9% 0.010 87.5)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#41403b",
+          "#605d58",
+          "#7f7d77",
+          "#a09e99",
+          "#c6c4c0",
+          "#f0eeeb"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Proof Paper",
+        "canonical": "oklch(92.6% 0.017 88.0)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241e",
+          "#423f38",
+          "#615d54",
+          "#817d73",
+          "#a29e95",
+          "#c7c4bc",
+          "#f0eee9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "oklch(21.8% 0.006 91.6)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#40403d",
+          "#5f5d5a",
+          "#7e7d79",
+          "#9f9e9b",
+          "#c5c4c1",
+          "#efeeec"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(41.0% 0.012 87.5)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252420",
+          "#423f3a",
+          "#605d57",
+          "#807d76",
+          "#a19e98",
+          "#c6c4bf",
+          "#f0eeea"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "color-mix(in oklab, #1b1a17 18%, transparent)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#413f3c",
+          "#605d59",
+          "#7f7d78",
+          "#a09e9a",
+          "#c6c4c0",
+          "#f0eeeb"
+        ]
+      },
+      "radar-light": {
+        "role": "data",
+        "displayName": "Drizzle",
+        "canonical": "oklch(83.3% 0.066 235.5)",
+        "tonalRamp": [
+          "#010d16",
+          "#0e2735",
+          "#234457",
+          "#3a637b",
+          "#58839e",
+          "#7fa4bb",
+          "#abc9dc",
+          "#dcf2ff"
+        ]
+      },
+      "radar-moderate": {
+        "role": "data",
+        "displayName": "Rain",
+        "canonical": "oklch(61.5% 0.145 254.1)",
+        "tonalRamp": [
+          "#000926",
+          "#00234d",
+          "#0a3f77",
+          "#1e5ea5",
+          "#3d7fcc",
+          "#6aa1e5",
+          "#9bc8ff",
+          "#d1f2ff"
+        ]
+      },
+      "radar-heavy": {
+        "role": "data",
+        "displayName": "Heavy Rain",
+        "canonical": "oklch(85.0% 0.146 90.5)",
+        "tonalRamp": [
+          "#160800",
+          "#342000",
+          "#563b00",
+          "#7a5800",
+          "#9d7800",
+          "#ba9b3e",
+          "#dbc27d",
+          "#ffeebc"
+        ]
+      },
+      "radar-severe": {
+        "role": "data",
+        "displayName": "Storm Core",
+        "canonical": "oklch(60.1% 0.187 32.9)",
+        "tonalRamp": [
+          "#250000",
+          "#4d0000",
+          "#791000",
+          "#a8270b",
+          "#d1492f",
+          "#ec7760",
+          "#ffa792",
+          "#ffdaca"
+        ]
+      },
+      "map-park": {
+        "role": "data",
+        "displayName": "Park Sage",
+        "canonical": "oklch(88.2% 0.038 117.0)",
+        "tonalRamp": [
+          "#0b0c05",
+          "#232619",
+          "#3e4231",
+          "#5c604a",
+          "#7b8068",
+          "#9da18c",
+          "#c3c6b5",
+          "#edf0e3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero H1 only; three indented lines, middle line italic."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2s and the closing CTA headline."
+      },
+      "decision": {
+        "displayName": "Decision",
+        "purpose": "Serif verdicts: advice answers, FAQ questions, the hero action, interest group names."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "H3s: indicator families, map names, ledger titles."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "One Faded Ink paragraph under each H2, max 36rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanatory copy with tabular numerals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase mono for dates, times, scales, keys, legends, sky names."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Uppercase mono sample caption in Faded Ink, led by a 12px dash."
+      }
+    },
+    "skies": [
+      {
+        "name": "dawn",
+        "field": "#f3a46f",
+        "ink": "#0b1f4d",
+        "hours": "05:30-08:00"
+      },
+      {
+        "name": "day",
+        "field": "#4f97e8",
+        "ink": "#0b1f4d",
+        "hours": "08:00-17:30"
+      },
+      {
+        "name": "sunset",
+        "field": "#e5704a",
+        "ink": "#2a0b12",
+        "hours": "17:30-20:30"
+      },
+      {
+        "name": "night",
+        "field": "#0c1838",
+        "ink": "#f4f1ea",
+        "hours": "20:30-05:30"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "device-bezel",
+        "value": "0 0 0 8px var(--ink), 0 30px 50px -28px color-mix(in oklab, var(--ink) 70%, transparent)",
+        "purpose": "HTML phone mock only: ink ring as bezel plus a soft drop seating it on paper."
+      },
+      {
+        "name": "rule-ring",
+        "value": "inset 0 0 0 1px var(--ink)",
+        "purpose": "1px ink outline on rain-hatched calendar windows and swatches; a drawn rule, not elevation."
+      }
+    ],
+    "atmosphere": [
+      {
+        "name": "moonlight",
+        "value": "filter: drop-shadow(0 0 28px rgb(255 250 230 / 0.35)) drop-shadow(0 0 80px rgb(200 215 255 / 0.18))",
+        "purpose": "Glow around the rendered moon on the night sky."
+      },
+      {
+        "name": "sun-bloom",
+        "value": "radial-gradient(circle, #ffffff 0 38%, #fffaf0 46%, rgb(255 244 214 / 0.85) 52%, rgb(255 255 255 / 0.35) 60%, rgb(255 255 255 / 0) 72%); halos at inset -70% (0.45 to 0 white) and -260% (0.16 to 0 white)",
+        "purpose": "The sun as light, not object; the only radial gradient. Core warms to #fffdf2/#ffe7b8 at dawn and sunset."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Load moment and state transitions."
+      },
+      {
+        "name": "ease-sky",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Sky field and ink cross-fade when data-sky changes."
+      },
+      {
+        "name": "sky-change",
+        "value": "--sky 1.2s, --sky-ink 0.8s (ease-sky)",
+        "purpose": "Registered @property colours animate the whole page between skies."
+      },
+      {
+        "name": "sun-rise",
+        "value": "2.6s ease-out, from translate(-50%, 30%) opacity 0",
+        "purpose": "Load moment: sun or moon rises to its hour position."
+      },
+      {
+        "name": "h1-unmask",
+        "value": "1.2s ease-out, delay 0.15s + 0.11s per line, from translateY(108%)",
+        "purpose": "Load moment: hero headline lines unmask."
+      },
+      {
+        "name": "horizon-draw",
+        "value": "1.4s ease-out, delay 0.45s, scaleX 0 to 1 from left",
+        "purpose": "Load moment: the horizon rule draws."
+      },
+      {
+        "name": "state",
+        "value": "0.35s ease-out (buttons, action arrow), 0.45s (FAQ plus), 0.3s (dial underline)",
+        "purpose": "Hover and open states."
+      },
+      {
+        "name": "sky-lift",
+        "value": "scroll(root), range 0 to 100svh: sky art -14svh; clouds drift (-80px,-4svh) and (50px,3svh)",
+        "purpose": "Scroll-linked parallax of the hero sky."
+      },
+      {
+        "name": "windows-light",
+        "value": "view-timeline --board, scaleY 0 to 1, staggered 7% per day",
+        "purpose": "Calendar windows light day by day."
+      },
+      {
+        "name": "plot-reveal",
+        "value": "view-timeline --chart, clip-path inset reveal left to right, entry 25% to cover 45%",
+        "purpose": "Reliability plot is drawn in."
+      },
+      {
+        "name": "rain-sweep",
+        "value": "view-timeline --map, rain layer from translate(-70px,18px) scale 0.9, scrubber knob from left 0, entry 30% to cover 55%",
+        "purpose": "Radar rain arrives from two hours ago to now."
+      }
+    ],
+    "motionGate": "Scroll-linked motion only inside @media (prefers-reduced-motion: no-preference) and @supports (animation-timeline). Reduced motion collapses all durations to 0.01ms. The static end state is the default.",
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "520px"
+      },
+      {
+        "name": "md-ledger",
+        "value": "640px"
+      },
+      {
+        "name": "calendar",
+        "value": "720px"
+      },
+      {
+        "name": "nav",
+        "value": "760px"
+      },
+      {
+        "name": "maps",
+        "value": "800px"
+      },
+      {
+        "name": "hero",
+        "value": "860px"
+      },
+      {
+        "name": "lg",
+        "value": "1000px"
+      }
+    ],
+    "layout": {
+      "wrap": "1240px",
+      "navHeight": "64px",
+      "stickyOffset": "104px",
+      "scrollPaddingTop": "80px"
+    },
+    "assets": {
+      "skyRenders": "public/sky/*.webp from scripts/blender/sky-assets.py (Blender Cycles); provenance in *.webp.json",
+      "social": "public/og-it.png, public/og-en.png, public/apple-touch-icon.png from scripts/og-render.mjs",
+      "icons": "@tabler/icons outline, inlined by src/components/Icon.astro"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled control: ink slab that turns into the current sky on hover.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Scrivici<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 24px; font: 500 1rem/1 var(--font-body, 'Inter Tight', sans-serif); text-decoration: none; background: var(--ink, #1b1a17); color: var(--paper, #f4f1ea); border-radius: 2px; transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover { background: var(--sky, #4f97e8); color: var(--sky-ink, #0b1f4d); } .ds-btn:hover svg { translate: 4px 0; } .ds-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Action Link",
+      "kind": "custom",
+      "refersTo": "action-link",
+      "description": "Serif call to action on the sky with an underline rule; not a button.",
+      "html": "<div class=\"ds-act-sky\"><a class=\"ds-act\" href=\"#\">Scrivici<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/></svg></a></div>",
+      "css": ".ds-act-sky { background: var(--sky, #4f97e8); color: var(--sky-ink, #0b1f4d); padding: 24px; } .ds-act { display: inline-flex; align-items: center; gap: 10px; font: 400 2rem/1 var(--font-display, 'Instrument Serif', Georgia, serif); color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 6px; } .ds-act svg { transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-act:hover svg { translate: 5px 0; } .ds-act:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sky Nav",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Sticky 64px strip in the current sky: serif wordmark, sans anchors, language switch.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\">DoWeather</a><nav><a href=\"#\">Consigli</a><a href=\"#\">Calendario</a><a href=\"#\">Mappe</a><a href=\"#\">Domande</a></nav><a class=\"ds-lang\" href=\"#\">English</a></header>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 28px; min-height: 64px; padding: 0 24px; background: var(--sky, #4f97e8); color: var(--sky-ink, #0b1f4d); } .ds-nav a { color: inherit; text-decoration: none; font: 500 0.9375rem/1 var(--font-body, 'Inter Tight', sans-serif); } .ds-nav a:hover { text-decoration: underline; text-underline-offset: 0.22em; } .ds-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-nav .ds-brand { font: 400 1.6rem/1 var(--font-display, 'Instrument Serif', Georgia, serif); letter-spacing: -0.01em; } .ds-nav nav { margin-left: auto; display: flex; gap: 28px; }"
+    },
+    {
+      "name": "Sky Dial",
+      "kind": "chip",
+      "refersTo": "sky-dial-option",
+      "description": "Four mono text buttons with sky swatches; underline marks the pressed sky.",
+      "html": "<div class=\"ds-dial\"><button class=\"ds-opt\"><span class=\"ds-dot\" style=\"background:#f3a46f\"></span>Alba</button><button class=\"ds-opt\" aria-pressed=\"true\"><span class=\"ds-dot\" style=\"background:#4f97e8\"></span>Giorno · ora</button><button class=\"ds-opt\"><span class=\"ds-dot\" style=\"background:#e5704a\"></span>Tramonto</button><button class=\"ds-opt\"><span class=\"ds-dot\" style=\"background:#0c1838\"></span>Notte</button></div>",
+      "css": ".ds-dial { background: var(--sky, #4f97e8); color: var(--sky-ink, #0b1f4d); padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 4px 18px; } .ds-opt { color: inherit; background: none; border: 0; border-bottom: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; font: 500 0.8125rem/1.3 var(--font-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.06em; text-transform: uppercase; transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-opt:hover { border-bottom-color: color-mix(in oklab, currentColor 45%, transparent); } .ds-opt[aria-pressed='true'] { border-bottom-color: currentColor; } .ds-opt:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }"
+    },
+    {
+      "name": "Advice Ledger Row",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "Ruled row: who, then Adesso and Più tardi verdicts in serif, the later one italic.",
+      "html": "<ol class=\"ds-ledger\"><li><p class=\"ds-who\">In bici</p><div><p class=\"ds-k\">Adesso</p><p class=\"ds-v\">Esci ora.</p></div><div><p class=\"ds-k\">Più tardi</p><p class=\"ds-v ds-later\">Pioggia dalle 18.</p></div></li></ol>",
+      "css": ".ds-ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink, #1b1a17); color: var(--ink, #1b1a17); background: var(--paper, #f4f1ea); } .ds-ledger li { display: grid; grid-template-columns: 8rem 1fr 1fr; gap: 8px 28px; padding-block: 28px; border-bottom: 1px solid var(--ink, #1b1a17); } .ds-ledger p { margin: 0; } .ds-who { font: 500 1.0625rem/1.55 var(--font-body, 'Inter Tight', sans-serif); } .ds-k { font: 500 0.8125rem/1.3 var(--font-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2, #4d4a43); margin-bottom: 8px; } .ds-v { font: 400 2rem/1.04 var(--font-display, 'Instrument Serif', Georgia, serif); letter-spacing: -0.01em; } .ds-later { font-style: italic; }"
+    },
+    {
+      "name": "Calendar Windows",
+      "kind": "custom",
+      "refersTo": "lit-window",
+      "description": "Ruled day track: good windows lit in the current sky, rain as diagonal ink hatch.",
+      "html": "<div class=\"ds-track\"><div class=\"ds-slot\" style=\"top:6%;height:14%\">Corsa</div><div class=\"ds-slot ds-rain\" style=\"top:40%;height:30%\"><span>Pioggia</span></div></div>",
+      "css": ".ds-track { position: relative; width: 96px; height: 320px; border: 1px solid var(--ink, #1b1a17); background: repeating-linear-gradient(180deg, transparent 0 calc(25% - 1px), var(--hair, #cdcac4) calc(25% - 1px) 25%), var(--paper, #f4f1ea); } .ds-slot { position: absolute; left: 3px; right: 3px; display: flex; align-items: center; justify-content: center; font: 500 0.8125rem/1.1 var(--font-body, 'Inter Tight', sans-serif); background: var(--sky, #4f97e8); color: var(--sky-ink, #0b1f4d); } .ds-rain { background: repeating-linear-gradient(135deg, var(--ink, #1b1a17) 0 1px, transparent 1px 7px); color: var(--ink, #1b1a17); box-shadow: inset 0 0 0 1px var(--ink, #1b1a17); } .ds-rain span { background: var(--paper, #f4f1ea); padding: 2px 6px; }"
+    },
+    {
+      "name": "Reliability Strokes",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Solid stroke where models agree, 2 12 dashed where uncertain, 35% sky spread band.",
+      "html": "<svg class=\"ds-rel\" viewBox=\"0 0 400 140\" role=\"img\" aria-label=\"Forecast reliability\"><polygon class=\"ds-band\" points=\"200,70 260,50 320,40 380,30 380,110 320,100 260,90 200,70\"/><line x1=\"200\" x2=\"200\" y1=\"10\" y2=\"130\" class=\"ds-sep\"/><polyline class=\"ds-solid\" points=\"20,80 80,70 140,60 200,70\"/><polyline class=\"ds-dash\" points=\"200,70 260,70 320,70 380,70\"/><circle cx=\"200\" cy=\"70\" r=\"5\" class=\"ds-pt\"/><circle cx=\"320\" cy=\"70\" r=\"5\" class=\"ds-pt ds-unsure\"/></svg>",
+      "css": ".ds-rel { width: 100%; height: auto; background: var(--paper, #f4f1ea); border-top: 1px solid var(--ink, #1b1a17); border-bottom: 1px solid var(--ink, #1b1a17); } .ds-band { fill: var(--sky, #4f97e8); fill-opacity: 0.35; } .ds-sep { stroke: var(--ink, #1b1a17); stroke-width: 1; } .ds-solid, .ds-dash { fill: none; stroke: var(--ink, #1b1a17); stroke-width: 3; stroke-linecap: round; } .ds-dash { stroke-dasharray: 2 12; } .ds-pt { fill: var(--ink, #1b1a17); } .ds-unsure { fill: var(--paper, #f4f1ea); stroke: var(--ink, #1b1a17); stroke-width: 2; }"
+    },
+    {
+      "name": "FAQ Row",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Native details row between ink rules; serif question, plus rotates 45° when open.",
+      "html": "<div class=\"ds-qa\"><details><summary>Quando esce l’app?<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/></svg></summary><p>Presto su App Store e Google Play.</p></details></div>",
+      "css": ".ds-qa { border-top: 1px solid var(--ink, #1b1a17); background: var(--paper, #f4f1ea); color: var(--ink, #1b1a17); } .ds-qa details { border-bottom: 1px solid var(--ink, #1b1a17); } .ds-qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 22px; font: 400 1.9rem/1.15 var(--font-display, 'Instrument Serif', Georgia, serif); } .ds-qa summary::-webkit-details-marker { display: none; } .ds-qa summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } .ds-qa summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-qa summary svg { flex: none; transition: rotate 0.45s cubic-bezier(0.16, 1, 0.3, 1); } .ds-qa details[open] summary svg { rotate: 45deg; } .ds-qa p { margin: 0; padding-bottom: 26px; max-width: 40rem; font: 400 1.0625rem/1.55 var(--font-body, 'Inter Tight', sans-serif); color: var(--ink-2, #4d4a43); }"
+    },
+    {
+      "name": "Sample Note",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Mono caption marking every demo as sample data, led by a 12px dash.",
+      "html": "<p class=\"ds-note\">Dati di esempio</p>",
+      "css": ".ds-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: 400 0.8125rem/1.3 var(--font-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2, #4d4a43); } .ds-note::before { content: ''; width: 12px; height: 1px; background: currentColor; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bulletin Under the Open Sky",
+    "overview": "The page opens on the sky itself: one flat field of colour chosen by the visitor's local hour (dawn, day, sunset, night), with a rendered sun or moon on its hour arc and two rendered cumulus clouds. A 1px horizon rule closes the first viewport. Below it the page turns into a printed weather bulletin: warm paper, near-black ink, 1px ink rules, and answers set as serif headlines (\"Esci ora.\") instead of numbers in boxes. The current sky colour comes back below the horizon only where it means \"now\" or \"a good window\", and the footer is the sky again, so the page closes the way it opened.\n\nDensity is editorial, not dashboard. Sections are long, ruled, and typographic; structure comes from rules, columns, and type scale, never from filled containers. Imagery is realistic and rendered (Blender Cycles clouds and moon, CSS light for the sun) and lives only in the sky; the paper half carries only drawn diagrams (calendar windows, reliability plot, map sketches) and a small HTML phone. Motion has one authored load moment, then follows the scroll; the static end state is the design.\n\nConfirmed rejections: the weather-app category default (blue gradients, glass cards, a phone as the hero, rows of icon cards) and its opposite (a grey dashboard of numbers). Clay or matte cartoon renders were rejected by the user in favour of realistic volumetric clouds.",
+    "keyCharacteristics": [
+      "One solid sky field per hour, four skies, each with its paired ink.",
+      "Paper and ink bulletin below a 1px horizon; 1px rules and hairlines instead of cards.",
+      "Instrument Serif at a single weight (400) for every heading and decision; italic is the \"later\" voice.",
+      "IBM Plex Mono only for measurement: dates, times, units, data labels, sample captions.",
+      "Realistic rendered sky objects; drawn diagrams on paper.",
+      "One load moment, then scroll-linked motion only; the static state is complete without it."
+    ],
+    "rules": [
+      {
+        "name": "The Solid Sky Rule",
+        "body": "A sky field is one flat colour. The single sanctioned radiance is the sun's photographic bloom; no gradient ever fills a field, a button, or a section.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Ink Rule",
+        "body": "Every sky ships with its own ink and the pair is used together, never mixed across skies. Each pairing clears 4.5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sky Means Now Rule",
+        "body": "Below the horizon the sky colour appears only where it signals \"now\" or \"a good window\": the sticky nav strip, lit calendar windows, the reliability spread band (35%), the hover of the primary button, the phone screen, text selection, a 55% tint on map rivers, and the footer. Never as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Later Voice Rule",
+        "body": "Italic Instrument Serif is the voice of \"later\" and of the open question: \"quando,\" in the H1, the whole \"Più tardi\" column, the map questions. Upright serif is \"now\". Never use italic for emphasis alone.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measurement Rule",
+        "body": "Plex Mono sets only what is measured or labelled as data: dates, times, units, day names and hour scales, column keys, legends, short sample captions. Never a sentence, never a section or prose heading, never body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Weight Rule",
+        "body": "Every serif setting is weight 400. Hierarchy comes from size and italic, never bold. Inter Tight uses only 400 and 500.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Nothing on paper casts a shadow except the device mock. If a surface needs separating, draw a rule.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Light Not Object Rule",
+        "body": "The sun is light, not a ball: a white core in a white photographic bloom (warm-tinted core at dawn and sunset). Its core and two halo layers are the only radial gradients in the system.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Stroke Means Rule",
+        "body": "Solid stroke: models agree. Dashed stroke (2 12): uncertain. Diagonal hatch: rain. No dashed or hatched line is ever decorative.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Static End State Rule",
+        "body": "Every scroll animation runs from a hidden or earlier state to the resting design; without timeline support or with reduced motion, the page shows the end state directly. Below the horizon nothing loops and nothing runs on a timer; the hero's labelled, pausable demo weather (WebGL, 10 s random cycle) is the one sanctioned exception.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** fill every sky surface with `var(--sky)` and set its text in `var(--sky-ink)`, so it follows the hour and the dial.",
+      "**Do** separate content with 1px ink rules (`--rule`) and 18% hairlines (`--hair`).",
+      "**Do** set every heading and every answer in Instrument Serif at 400; use italic only for the \"later\" voice and open questions.",
+      "**Do** keep IBM Plex Mono for dates, times, units, scales, legends, and sample captions.",
+      "**Do** label demos with a Note caption stating they are sample data, as the phone, advice ledger, calendar and reliability plot do.",
+      "**Do** draw rain as the 135° ink hatch and uncertainty as the 2 12 dashed stroke.",
+      "**Do** make scroll motion reveal toward the static end state, gated by `@supports (animation-timeline)` and `prefers-reduced-motion: no-preference`.",
+      "**Do** source new sky imagery from Blender renders with a provenance sidecar next to the file."
+    ],
+    "donts": [
+      "**Don't** fill a field, section, or button with a gradient; the sun bloom is the only radial light, and repeating hatch or hairline patterns are the only other gradient syntax.",
+      "**Don't** use cards, glass, backdrop blur, or filled boxes to group content on paper.",
+      "**Don't** round rectangles beyond 2px or use pill shapes outside the phone's device chrome.",
+      "**Don't** cast shadows on paper; only the phone mock and the moon carry one.",
+      "**Don't** add a fifth sky or pair a sky with another sky's ink.",
+      "**Don't** set sentences or section headings in mono, and don't place mono labels above H1 or H2 headings as eyebrows.",
+      "**Don't** bold the serif or use Inter Tight above 500.",
+      "**Don't** use dashed or hatched lines as decoration.",
+      "**Don't** animate on timers or loops below the horizon, or make content depend on an animation to be visible.",
+      "**Don't** use clay, matte, or cartoon renders for sky objects."
+    ]
+  }
+}

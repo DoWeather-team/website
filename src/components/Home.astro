@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Advice from './Advice.astro';
+import Calendar from './Calendar.astro';
+import Indicators from './Indicators.astro';
+import Reliability from './Reliability.astro';
+import Maps from './Maps.astro';
+import Closing from './Closing.astro';
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+---
+<Base t={t}>
+  <Hero t={t} />
+  <main id="main">
+    <Advice t={t} />
+    <Calendar t={t} />
+    <Indicators t={t} />
+    <Reliability t={t} />
+    <Maps t={t} />
+    <Closing t={t} />
+  </main>
+</Base>
+
+<script>
+  // GSAP loads after first paint, off the critical path.
+  const go = () => import('../scripts/reveal').then((m) => m.startReveal());
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 200);
+</script>

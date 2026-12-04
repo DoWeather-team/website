@@ -1,0 +1,429 @@
+---
+import Icon from './Icon.astro';
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const m = t.maps;
+const catIcons = ['building-bridge-2', 'glass-full', 'binoculars', 'trekking'];
+
+/* ---------- Pulse Map basemap (viewBox 400 x 260) ---------- */
+const towns = [
+  { x: 63, y: 51, n: 'Modena', me: true },
+  { x: 40, y: 17, n: 'Carpi' },
+  { x: 20, y: 72, n: 'Sassuolo' },
+  { x: 52, y: 86, n: 'Vignola' },
+  { x: 76, y: 70, n: 'Castelfranco' },
+];
+
+/* ---------- Smart Map: isometric city block, generated at build time ---------- */
+// Geometry lives in maps-city.ts so the client traffic sim shares the exact footprints.
+import {
+  P, r1, path, riverV, RW, avenues, streets, park, parkPts, buildItems, tower, lights, walkOff, MAIN_U, bridgeHalf,
+} from '../scripts/maps-city';
+
+const riverPts: [number, number][] = [];
+for (let u = -12; u <= 40; u += 1) riverPts.push([u, riverV(u)]);
+const river = path([
+  ...riverPts.map(([u, v]) => [u, v - RW] as [number, number]),
+  ...riverPts.slice().reverse().map(([u, v]) => [u, v + RW] as [number, number]),
+]);
+const bankN = path([
+  ...riverPts.map(([u, v]) => [u, v - RW - 0.9] as [number, number]),
+  ...riverPts.slice().reverse().map(([u, v]) => [u, v - RW] as [number, number]),
+]);
+const bankS = path([
+  ...riverPts.map(([u, v]) => [u, v + RW] as [number, number]),
+  ...riverPts.slice().reverse().map(([u, v]) => [u, v + RW + 0.9] as [number, number]),
+]);
+
+const roads = [
+  ...avenues.map(([c, w]) => path([[c - w / 2, -14], [c + w / 2, -14], [c + w / 2, 44], [c - w / 2, 44]])),
+  ...streets.map(([c, w]) => path([[-14, c - w / 2], [44, c - w / 2], [44, c + w / 2], [-14, c + w / 2]])),
+];
+// Back (-u) bridge parapet stays on the ground layer; the front one is depth-sorted with the scene.
+const bridgeBack = (() => {
+  const u = MAIN_U - bridgeHalf;
+  const [x1, y1] = P(u, riverV(u) - RW - 0.9, 0.25), [x2, y2] = P(u, riverV(u) + RW + 0.9, 0.25);
+  return `M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}`;
+})();
+
+const parkD = path([[park.u0, park.v0], [park.u1, park.v0], [park.u1, park.v1], [park.u0, park.v1]]);
+const parkPath = 'M' + parkPts.map(([u, v]) => P(u, v).map(r1).join(' ')).join('L');
+
+// Road markings: zebras and stop lines at the signalised crossings, dashed centre lines on the main roads.
+const quad = (u0: number, u1: number, v0: number, v1: number) =>
+  `M${P(u0, v0).map(r1).join(' ')}L${P(u1, v0).map(r1).join(' ')}L${P(u1, v1).map(r1).join(' ')}L${P(u0, v1).map(r1).join(' ')}Z`;
+const zebra: string[] = [], stopL: string[] = [];
+for (const [cu, cv] of lights) {
+  const wa = avenues.find(([c]) => c === cu)![1], ws = streets.find(([c]) => c === cv)![1];
+  const oa = walkOff(wa), os = walkOff(ws);
+  for (const sg of [-1, 1]) {
+    for (let u = cu - wa / 2 + 0.1; u < cu + wa / 2 - 0.1; u += 0.24) zebra.push(quad(u, u + 0.12, cv + sg * os - 0.17, cv + sg * os + 0.17));
+    for (let v = cv - ws / 2 + 0.1; v < cv + ws / 2 - 0.1; v += 0.24) zebra.push(quad(cu + sg * oa - 0.17, cu + sg * oa + 0.17, v, v + 0.12));
+  }
+  const sa = os + 0.3, ss = oa + 0.3;
+  stopL.push(quad(cu - wa / 2 + 0.05, cu - 0.04, cv - sa, cv - sa + 0.06)); // southbound (+v)
+  stopL.push(quad(cu + 0.04, cu + wa / 2 - 0.05, cv + sa - 0.06, cv + sa)); // northbound
+  stopL.push(quad(cu - ss, cu - ss + 0.06, cv + 0.04, cv + ws / 2 - 0.05)); // eastbound (+u)
+  stopL.push(quad(cu + ss - 0.06, cu + ss, cv - ws / 2 + 0.05, cv - 0.04)); // westbound
+}
+const dashes: string[] = [];
+{
+  const clearA = (v: number) => streets.every(([c, w]) => Math.abs(v - c) > walkOff(w) + 0.6);
+  for (let v = -14; v < 44; v += 1) if (clearA(v) && clearA(v + 0.5)) dashes.push(quad(MAIN_U - 0.03, MAIN_U + 0.03, v, v + 0.5));
+  const cv = 11.5;
+  const clearS = (u: number) => avenues.every(([c, w]) => Math.abs(u - c) > walkOff(w) + 0.6);
+  for (let u = -14; u < 44; u += 1) if (clearS(u) && clearS(u + 0.5)) dashes.push(quad(u, u + 0.5, cv - 0.03, cv + 0.03));
+}
+
+const items = buildItems();
+const boxFaces = (u0: number, v0: number, u1: number, v1: number, z0: number, z1: number) => ({
+  top: path([[u0, v0, z1], [u1, v0, z1], [u1, v1, z1], [u0, v1, z1]]),
+  left: path([[u0, v1, z0], [u1, v1, z0], [u1, v1, z1], [u0, v1, z1]]),
+  right: path([[u1, v0, z0], [u1, v1, z0], [u1, v1, z1], [u1, v0, z1]]),
+});
+const scene = items.map((it) => {
+  if (it.kind === 'tree') {
+    const [gx, gy] = P(it.u, it.v), [cx, cy] = P(it.u, it.v, 1.5 * it.s);
+    return { kind: 'tree' as const, trunk: `M${r1(gx)} ${r1(gy)}L${r1(cx)} ${r1(cy)}`, cx: r1(cx), cy: r1(cy - 1), r: r1(4.4 * it.s) };
+  }
+  if (it.kind === 'para') {
+    const [x1, y1] = P(it.u, it.va, 0.25), [x2, y2] = P(it.u, it.vb, 0.25);
+    return { kind: 'para' as const, d: `M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}` };
+  }
+  if (it.kind === 'pole') {
+    const [gx, gy] = P(it.u, it.v), [tx, ty] = P(it.u, it.v, 1.15);
+    return { kind: 'pole' as const, d: `M${r1(gx)} ${r1(gy)}L${r1(tx)} ${r1(ty)}`, x: r1(tx), y: r1(ty), li: it.li, axis: it.axis };
+  }
+  if (it.kind === 'shelter') {
+    const west = it.u1 < MAIN_U; // panel on the far side, roof leaning over the kerb
+    const pu0 = west ? it.u0 : it.u1 - 0.05, pu1 = west ? it.u0 + 0.05 : it.u1;
+    const ru0 = west ? it.u0 - 0.02 : it.u0 - 0.08, ru1 = west ? it.u1 + 0.08 : it.u1 + 0.02;
+    const [gx, gy] = P(west ? it.u1 : it.u0, west ? it.v1 + 0.12 : it.v0 - 0.12), [sx, sy] = P(west ? it.u1 : it.u0, west ? it.v1 + 0.12 : it.v0 - 0.12, 1.0);
+    return { kind: 'shelter' as const, panel: boxFaces(pu0, it.v0, pu1, it.v1, 0, 0.62), roof: boxFaces(ru0, it.v0 - 0.04, ru1, it.v1 + 0.04, 0.62, 0.69), sign: `M${r1(gx)} ${r1(gy)}L${r1(sx)} ${r1(sy)}`, sx: r1(sx), sy: r1(sy) };
+  }
+  const { u0, v0, u1, v1, h } = it;
+  return {
+    kind: 'box' as const,
+    top: path([[u0, v0, h], [u1, v0, h], [u1, v1, h], [u0, v1, h]]),
+    left: path([[u0, v1, 0], [u1, v1, 0], [u1, v1, h], [u0, v1, h]]),
+    right: path([[u1, v0, 0], [u1, v1, 0], [u1, v1, h], [u1, v0, h]]),
+    roof: h > 4 && (u1 - u0) > 2 ? path([[u0 + 0.6, v0 + 0.6, h], [u0 + 1.4, v0 + 0.6, h], [u0 + 1.4, v0 + 1.4, h], [u0 + 0.6, v0 + 1.4, h]]) : '',
+  };
+});
+
+// Pins in world space (u, v, z); z > 0 stands on a roof.
+const pinWorld = [
+  { u: 12.6, v: riverV(12.6), z: 0.3, c: 0 },
+  { u: 13.0, v: 10.6, z: 0, c: 1 },
+  { u: 4.2, v: 15.8, z: 0, c: 1 },
+  { u: (tower.u0 + tower.u1) / 2, v: (tower.v0 + tower.v1) / 2, z: tower.h, c: 2 },
+  { u: 8.6, v: 13.6, z: 0, c: 3 },
+  { u: 10.4, v: 23.2, z: 0, c: 3 },
+];
+const pins = pinWorld.map((p) => {
+  const [x, y] = P(p.u, p.v, p.z);
+  const xp = (x / 400) * 100;
+  return { x: r1(xp), y: r1((y / 260) * 100), c: p.c, align: xp < 22 ? 'start' : xp > 78 ? 'end' : 'mid' };
+});
+---
+<section id="mappe" class="section" aria-labelledby="maps-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="maps-title">{m.title}</h2>
+    </div>
+    <div class="maps">
+      <article class="map" data-radar data-now={t.sky.now}>
+        <div class="canvas pulse">
+          <svg class="base" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="b-field" d="M-10 196 C 60 180, 110 214, 170 232 S 300 250, 420 226 L 420 270 L -10 270 Z" />
+            <path class="b-field" d="M250 -10 C 280 30, 340 36, 420 24 L 420 -10 Z" />
+            <path class="b-minor" d="M-10 150 C 60 140, 140 160, 252 132 S 360 120, 420 140" />
+            <path class="b-minor" d="M90 -10 C 120 60, 150 110, 160 150 S 170 230, 150 270" />
+            <path class="b-minor" d="M240 -10 C 246 60, 238 100, 252 132 C 270 170, 320 200, 340 270" />
+            <path class="b-minor" d="M-10 60 C 80 60, 140 40, 200 50 S 320 90, 420 70" />
+            <path class="b-minor" d="M252 132 C 300 150, 330 170, 420 172" />
+            <path class="b-river" d="M-10 96 C 50 112, 110 86, 170 104 S 290 150, 330 118 S 390 86, 420 92" />
+            <path class="b-hwy" d="M-10 218 C 90 196, 170 188, 252 170 S 370 140, 420 124" />
+            <path class="b-hwy" d="M60 -10 C 110 70, 200 110, 252 132 S 300 220, 290 270" />
+          </svg>
+          <canvas class="radar" width="240" height="156" aria-hidden="true"></canvas>
+          <div class="towns" aria-hidden="true">
+            {towns.map((tw) => (
+              <span class:list={['town', { me: tw.me }]} style={`left:${tw.x}%;top:${tw.y}%`}><i></i><b>{tw.n}</b></span>
+            ))}
+          </div>
+          <span class="stamp mono" aria-hidden="true">{t.sky.now}</span>
+          <div class="legend mono" aria-hidden="true">
+            <span class="ramp"></span>
+            <span class="ticks"><i>0.1</i><i>1</i><i>5</i><i>20</i><i>50</i></span>
+            <span class="unit">mm/h</span>
+          </div>
+          <label class="time mono">
+            <span aria-hidden="true">-2h</span>
+            <input type="range" min="0" max="120" step="1" value="120"
+              aria-label={`${m.pulse.name} · ${m.pulse.layers[0]}: -2h – ${t.sky.now}`}
+              aria-valuetext={t.sky.now} />
+            <span aria-hidden="true">{t.sky.now}</span>
+          </label>
+        </div>
+        <h3>{m.pulse.name}</h3>
+        <p class="q">{m.pulse.q}</p>
+        <p>{m.pulse.text}</p>
+        <ul class="chips">{m.pulse.layers.map((l) => <li>{l}</li>)}</ul>
+      </article>
+
+      <article class="map" data-smart data-wx-follow>
+        <div class="canvas smart">
+          <div class="scene">
+            <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              {roads.map((d) => <path class="s-road" d={d} />)}
+              <path class="s-bank" d={bankN} />
+              <path class="s-bank" d={bankS} />
+              <path class="s-river" d={river} />
+              <path class="s-road" d={roads[2]} />
+              <path class="s-mark" d={dashes.join('')} />
+              <path class="s-mark s-zebra" d={zebra.join('')} />
+              <path class="s-mark s-stop" d={stopL.join('')} />
+              <g class="s-skid"></g>
+              <path class="s-parapet" d={bridgeBack} />
+              <path class="s-park" d={parkD} />
+              <path class="s-path" d={parkPath} />
+              <g class="s-depth">
+                {scene.map((s) => s.kind === 'tree' ? (
+                  <g class="s-tree"><path d={s.trunk} /><circle cx={s.cx} cy={s.cy} r={s.r} /></g>
+                ) : s.kind === 'para' ? (
+                  <path class="s-parapet" d={s.d} />
+                ) : s.kind === 'pole' ? (
+                  <g class="s-pole" data-li={s.li} data-axis={s.axis}>
+                    <path d={s.d} />
+                    <rect x={s.x - 0.85} y={s.y - 2.9} width="1.7" height="3.1" rx="0.5" />
+                    <circle class="l0" cx={s.x} cy={s.y - 2.2} r="0.42" />
+                    <circle class="l1" cx={s.x} cy={s.y - 1.35} r="0.42" />
+                    <circle class="l2" cx={s.x} cy={s.y - 0.5} r="0.42" />
+                  </g>
+                ) : s.kind === 'shelter' ? (
+                  <g class="s-shelter">
+                    <path class="f-g" d={s.panel.left} /><path class="f-g" d={s.panel.right} /><path class="f-g" d={s.panel.top} />
+                    <path d={s.sign} /><circle cx={s.sx} cy={s.sy - 0.6} r="0.9" />
+                    <path class="f-l" d={s.roof.left} /><path class="f-r" d={s.roof.right} /><path class="f-t" d={s.roof.top} />
+                  </g>
+                ) : (
+                  <g class="s-box">
+                    <path class="f-l" d={s.left} />
+                    <path class="f-r" d={s.right} />
+                    <path class="f-t" d={s.top} />
+                    {s.roof && <path class="f-roof" d={s.roof} />}
+                  </g>
+                ))}
+              </g>
+              <g class="s-fx"></g>
+            </svg>
+            <div class="pins">
+              {pins.map((p) => (
+                <button type="button" class="pin" data-c={p.c} data-align={p.align} aria-pressed="false" style={`left:${p.x}%;top:${p.y}%`}>
+                  <span class="card">{m.smart.cats[p.c]}</span>
+                  <span class="head"><Icon name={catIcons[p.c]} size={16} stroke={2} /></span>
+                  <span class="stem"></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <h3>{m.smart.name}</h3>
+        <p class="q">{m.smart.q}</p>
+        <p>{m.smart.text}</p>
+        <ul class="chips">
+          {m.smart.cats.map((c, i) => (
+            <li><button type="button" class="chip" data-c={i} aria-pressed="false"><Icon name={catIcons[i]} size={15} />{c}</button></li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Dynamic imports keep both modules as /_astro files (CSP: script-src 'self'), never inlined.
+  const r = document.querySelector<HTMLElement>('[data-radar]');
+  const s = document.querySelector<HTMLElement>('[data-smart]');
+  if (r) import('../scripts/maps-radar').then((m) => m.initRadar(r));
+  if (s) import('../scripts/maps-smart').then((m) => m.initSmart(s));
+</script>
+
+<style>
+  .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+  .map { display: grid; gap: 12px; align-content: start; }
+  .map > p:not(.q) { font-size: 1.0625rem; max-width: 30rem; color: var(--ink-2); }
+  .canvas {
+    position: relative; aspect-ratio: 400 / 260; overflow: hidden; margin-bottom: 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+  }
+  .canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- Pulse Map ---------- */
+  .pulse { background: #e7e2d4; }
+  .b-field { fill: #dfe0cb; }
+  .b-minor { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; opacity: 0.9; }
+  .b-hwy { fill: none; stroke: var(--paper); stroke-width: 5; stroke-linecap: round; }
+  .b-river { fill: none; stroke: color-mix(in oklab, var(--sky) 55%, var(--paper)); stroke-width: 5; stroke-linecap: round; }
+  .radar {
+    position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
+    filter: blur(2.5px) saturate(1.05);
+  }
+  .towns { position: absolute; inset: 0; pointer-events: none; }
+  .town {
+    position: absolute; translate: -4px -4px;
+    display: flex; align-items: center; gap: 5px;
+    font: 500 0.625rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+    text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 4px var(--paper);
+  }
+  .town i { width: 7px; height: 7px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); flex: none; }
+  .town.me { translate: -7px -7px; }
+  .town.me i { width: 14px; height: 14px; background: var(--ink); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+  .stamp, .legend {
+    position: absolute; top: 10px;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule);
+  }
+  .stamp { left: 10px; padding: 5px 8px; min-width: 6ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .legend {
+    right: 10px; padding: 6px 8px 5px; display: grid; grid-template-columns: auto auto; gap: 3px 8px; align-items: center;
+    font-size: 0.5625rem; letter-spacing: 0.04em;
+  }
+  .ramp {
+    width: clamp(84px, 11vw, 120px); height: 6px;
+    background: linear-gradient(90deg, rgb(130 214 232) 0%, rgb(64 190 120) 14%, rgb(22 150 64) 30%, rgb(236 222 44) 46%, rgb(245 150 32) 62%, rgb(222 46 36) 76%, rgb(196 24 124) 88%, rgb(150 70 210) 100%);
+  }
+  .ticks { grid-column: 1; grid-row: 2; display: flex; justify-content: space-between; }
+  .ticks i { font-style: normal; }
+  .unit { grid-column: 2; grid-row: 1 / 3; }
+  .time {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule); padding: 4px 12px;
+  }
+  .time input {
+    flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+  }
+  .time input::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+  .time input::-moz-range-track { height: 1px; background: var(--ink); }
+  .time input::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin-top: -6px;
+    border-radius: 50%; background: var(--ink); border: 0;
+  }
+  .time input::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 0; }
+  .time input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .time:hover input::-webkit-slider-thumb { transform: scale(1.2); }
+
+  /* ---------- Smart Map ---------- */
+  .smart { perspective: 1100px; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; transition: background-color 1.8s; }
+  .scene {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transform: rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 4.5deg)) scale(1.06);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .s-road { fill: var(--paper); transition: fill 1.8s; }
+  /* Weather on the ground: wet roads in rain and storm, a dusting of snow on roofs and trees. */
+  :global(html:is([data-wx='rain'], [data-wx='storm'])) .s-road { fill: color-mix(in oklab, var(--paper) 82%, #74859b); }
+  :global(html[data-wx='snow']) .smart { background-color: #f1efe9; }
+  :global(html[data-wx='snow']) .f-t { fill: #fbfaf7; }
+  :global(html[data-wx='snow']) .s-tree circle { fill: #c3cbb3; }
+  .s-river { fill: color-mix(in oklab, var(--sky) 55%, var(--paper)); }
+  .s-bank { fill: #e2dccd; }
+  .s-parapet { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+  .s-park { fill: #d6dcc0; }
+  .s-path { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .s-tree path { stroke: var(--ink); stroke-width: 0.8; }
+  .s-tree circle { fill: #aebb8b; stroke: var(--ink); stroke-width: 0.6; transition: fill 1.8s; }
+  .s-box path { stroke: var(--ink); stroke-width: 0.6; stroke-linejoin: round; }
+  .f-t { fill: var(--paper); transition: fill 1.8s; }
+  .f-l { fill: #ddd6c6; }
+  .f-r { fill: #bfb7a5; }
+  .f-roof { fill: #ddd6c6; }
+  .s-mark { fill: color-mix(in oklab, var(--ink) 15%, var(--paper)); }
+  .s-zebra { fill: color-mix(in oklab, var(--ink) 19%, var(--paper)); }
+  .s-pole path { stroke: var(--ink); stroke-width: 0.5; stroke-linecap: round; }
+  .s-pole rect { fill: var(--ink); }
+  .s-pole circle { fill: #3a3833; transition: fill 0.25s; }
+  .s-shelter path { stroke: var(--ink); stroke-width: 0.45; stroke-linejoin: round; }
+  .s-shelter circle { fill: var(--paper); stroke: var(--ink); stroke-width: 0.45; }
+  .f-g { fill: #d5dddf; }
+
+  .pins { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(28px); }
+  .pin {
+    position: absolute; translate: -50% -100%;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer;
+    transition: scale 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+    transform-origin: 50% 100%;
+  }
+  .pin .head {
+    width: 30px; height: 30px; display: grid; place-items: center;
+    background: var(--ink); border: 1px solid var(--paper);
+    transition: translate 0.35s var(--ease-out), background-color 0.35s, color 0.35s;
+  }
+  .pin .stem {
+    width: 1px; height: 12px; background: var(--ink); position: relative;
+    transition: height 0.35s var(--ease-out);
+  }
+  .pin .stem::after {
+    content: ''; position: absolute; left: 50%; bottom: -3px; width: 9px; height: 5px; translate: -50% 0;
+    border-radius: 50%; background: color-mix(in oklab, var(--ink) 30%, transparent);
+  }
+  .pin .card {
+    position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 4px;
+    white-space: nowrap; padding: 4px 8px;
+    font: 500 0.8125rem/1.2 var(--font-body); color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, translate 0.35s var(--ease-out);
+  }
+  .pin[data-align='start'] .card { left: 0; translate: 0 4px; }
+  .pin[data-align='end'] .card { left: auto; right: 0; translate: 0 4px; }
+  .pin:focus-visible, .pin.on { z-index: 2; }
+  .pin:focus-visible .head, .pin.on .head { translate: 0 -6px; background: var(--sky); color: var(--sky-ink); border-color: var(--ink); }
+  .pin:focus-visible .stem, .pin.on .stem { height: 18px; }
+  .pin:focus-visible .card, .pin.on .card { opacity: 1; translate: -50% -6px; }
+  .pin[data-align='start']:is(:focus-visible, .on) .card,
+  .pin[data-align='end']:is(:focus-visible, .on) .card { translate: 0 -6px; }
+  @media (hover: hover) {
+    .pin:hover { z-index: 2; }
+    .pin:hover .head { translate: 0 -6px; background: var(--sky); color: var(--sky-ink); border-color: var(--ink); }
+    .pin:hover .stem { height: 18px; }
+    .pin:hover .card { opacity: 1; translate: -50% -6px; }
+    .pin[data-align='start']:hover .card, .pin[data-align='end']:hover .card { translate: 0 -6px; }
+  }
+  .pin:focus-visible { outline: none; }
+  .pin:focus-visible .head { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pin.off { scale: 0.7; opacity: 0.45; }
+  .pin.off .stem { height: 6px; }
+
+  .q { font: italic 400 1.5rem/1.1 var(--font-display); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 0; margin-top: 4px; }
+  .chips li { display: inline-flex; align-items: center; gap: 6px; }
+  .chips li + li::before { content: '/'; margin: 0 12px; color: var(--ink-2); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0;
+    font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+    text-decoration: underline 1px transparent; text-underline-offset: 5px;
+    transition: text-decoration-color 0.25s;
+  }
+  .chip:hover { text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+  .chip[aria-pressed='true'] { text-decoration-color: currentColor; }
+  .chip[aria-pressed='true'] :global(svg) { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .pin, .pin .head, .pin .stem, .pin .card { transition: none; }
+  }
+  @media (max-width: 800px) { .maps { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) {
+    .legend { gap: 2px 6px; padding: 5px 6px 4px; }
+    .ramp { width: 78px; }
+    .town b { font-size: 0.5625rem; }
+    .time { padding: 1px 10px; gap: 8px; }
+    .time input { height: 24px; }
+    .chips li + li::before { margin: 0 8px; }
+  }
+</style>

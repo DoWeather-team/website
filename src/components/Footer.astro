@@ -1,0 +1,45 @@
+---
+import type { Dict } from '../i18n/it';
+// `other` points the language link at this page's counterpart; the home page by default.
+interface Props { t: Dict; other?: string }
+const { t, other: otherPath } = Astro.props;
+const other = { href: otherPath ?? t.nav.otherLang.href };
+---
+<footer class="ground">
+  <div class="wrap foot">
+    <div class="id">
+      <p class="mark">DoWeather</p>
+      <p><strong>DOWEATHER S.R.L.</strong></p>
+      {t.footer.legal.map((l) => <p>{l}</p>)}
+      <p>{t.footer.pec}: <a href="mailto:doweathersrl.mo@pec.it">doweathersrl.mo@pec.it</a></p>
+    </div>
+    <div class="cols">
+      <div>
+        <p class="h">{t.footer.contact}</p>
+        <p><a href="mailto:doweatherapp@gmail.com">doweatherapp@gmail.com</a></p>
+        <p><a href={other.href} hreflang={t.nav.otherLang.hreflang} lang={t.nav.otherLang.hreflang}>{t.nav.otherLang.label}</a></p>
+      </div>
+      <div>
+        <p class="h">{t.footer.legalTitle}</p>
+        <p><a href={t.legal.privacy.path}>{t.legal.privacy.label}</a></p>
+        <p><a href={t.legal.terms.path}>{t.legal.terms.label}</a></p>
+      </div>
+      <div>
+        <p class="h">{t.footer.data}</p>
+        <p>Open-Meteo · MeteoAlarm · RainViewer · © OpenStreetMap</p>
+      </div>
+    </div>
+    <p class="copy">© {new Date().getFullYear()} DOWEATHER S.R.L.</p>
+  </div>
+</footer>
+
+<style>
+  /* The footer is the sky again, closing the page the way it opened. */
+  .ground { background: var(--sky); color: var(--sky-ink); padding-block: 64px 32px; font-size: 0.9375rem; line-height: 1.7; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; }
+  .mark { font: 400 clamp(3rem, 7vw, 5rem)/0.9 var(--font-display); margin-bottom: 22px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 24px 32px; align-content: start; }
+  .h { margin-bottom: 8px; font-weight: 500; }
+  .copy { grid-column: 1 / -1; border-top: 1px solid currentColor; padding-top: 18px; }
+  @media (max-width: 760px) { .foot { grid-template-columns: 1fr; } }
+</style>

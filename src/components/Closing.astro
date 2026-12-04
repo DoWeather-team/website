@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import Footer from './Footer.astro';
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+---
+<section id="interessi" class="section" aria-labelledby="int-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="int-title">{t.interests.title}</h2>
+      <p class="lead">{t.interests.lead}</p>
+    </div>
+    <dl class="interests">
+      {t.interests.groups.map((g) => (
+        <div class="grp">
+          <dt>{g.name}</dt>
+          {g.items.map((it) => <dd>{it}</dd>)}
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<section id="faq" class="section" aria-labelledby="faq-title">
+  <div class="wrap faq">
+    <h2 id="faq-title">{t.faq.title}</h2>
+    <div class="qa">
+      {t.faq.items.map((f) => (
+        <details>
+          <summary>{f.q}<Icon name="plus" size={22} stroke={1.5} class="pl" /></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap cta-in">
+    <h2 id="cta-title">{t.cta.title}</h2>
+    <p class="lead">{t.cta.text}</p>
+    <a class="btn" href="mailto:doweatherapp@gmail.com">{t.cta.button}<Icon name="arrow-right" size={20} /></a>
+  </div>
+</section>
+
+<Footer t={t} />
+
+<style>
+  .interests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 40px); }
+  .grp { display: flex; flex-wrap: wrap; align-content: start; }
+  dt { flex-basis: 100%; font: 400 1.75rem/1.1 var(--font-display); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  dd { margin: 0; font-size: 1.125rem; line-height: 1.6; }
+  dd:not(:last-of-type)::after { content: '/'; margin: 0 10px; color: var(--ink-2); }
+  @media (max-width: 1000px) { .interests { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .interests { grid-template-columns: 1fr; } }
+
+  .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .qa { border-top: 1px solid var(--rule); }
+  details { border-bottom: 1px solid var(--rule); }
+  summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding-block: 22px;
+    font: 400 clamp(1.5rem, 2.2vw, 1.9rem)/1.15 var(--font-display);
+  }
+  summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.pl) { flex: none; transition: rotate 0.45s var(--ease-out); }
+  details[open] summary :global(.pl) { rotate: 45deg; }
+  details p { padding-bottom: 26px; max-width: 40rem; font-size: 1.0625rem; color: var(--ink-2); }
+  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; } }
+
+  .cta { padding-block: clamp(96px, 13vw, 176px) clamp(72px, 9vw, 120px); border-top: 1px solid var(--rule); }
+  .cta-in { display: grid; justify-items: start; gap: 26px; }
+  .cta h2 { font-size: clamp(3.2rem, 8vw, 6rem); max-width: 13ch; }
+
+</style>

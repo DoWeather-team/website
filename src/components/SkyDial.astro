@@ -1,0 +1,55 @@
+---
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const skies = ['dawn', 'day', 'sunset', 'night'] as const;
+import { dialScript } from '../scripts/inline';
+import Icon from './Icon.astro';
+---
+<div class="dial" role="group" aria-labelledby="sky-label">
+  <p id="sky-label" class="hint">{t.sky.hint}</p>
+  <div class="opts">
+    {skies.map((s) => (
+      <button type="button" class="mono" data-set-sky={s} aria-pressed={s === 'day' ? 'true' : 'false'}>
+        <span class:list={['dot', s]} aria-hidden="true"></span>
+        {t.sky.names[s]}<span class="now" hidden> · {t.sky.now}</span>
+      </button>
+    ))}
+  </div>
+  <p class="wx mono" data-wx-ui hidden data-names={JSON.stringify(t.wx.names)}>
+    <span>{t.wx.demo} · <span data-wx-name>{t.wx.names.sunny}</span></span>
+    <button type="button" class="wx-btn" data-wx-toggle aria-label={t.wx.pause} data-pause={t.wx.pause} data-play={t.wx.play}>
+      <Icon name="player-pause" size={16} class="i-pause" /><Icon name="player-play" size={16} class="i-play" />
+    </button>
+  </p>
+</div>
+
+<script is:inline set:html={dialScript} />
+
+<style>
+  .dial { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+  .hint { font-size: 0.9375rem; }
+  .wx { display: inline-flex; align-items: center; gap: 8px; }
+  .wx[hidden] { display: none; }
+  .wx-btn { width: 40px; justify-content: center; border: 1px solid color-mix(in oklab, currentColor 40%, transparent); border-radius: 2px; }
+  .wx-btn:hover { border-color: currentColor; }
+  .wx-btn :global(.i-play) { display: none; }
+  .wx-btn[data-paused] :global(.i-play) { display: block; }
+  .wx-btn[data-paused] :global(.i-pause) { display: none; }
+  .opts { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  @media (max-width: 420px) { .opts { gap: 4px 12px; } .opts button { gap: 6px; letter-spacing: 0.02em; } }
+  button {
+    color: inherit; background: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 40px; padding: 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease-out);
+  }
+  button:hover { border-bottom-color: color-mix(in oklab, currentColor 45%, transparent); }
+  button[aria-pressed='true'] { border-bottom-color: currentColor; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
+  .dawn { background: #f3a46f; }
+  .day { background: #4f97e8; }
+  .sunset { background: #e5704a; }
+  .night { background: #0c1838; }
+</style>

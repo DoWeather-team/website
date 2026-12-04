@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-04T10:54:09.053Z",
+        "reason": "agent decision: display face pinned in direction contract OWN-WORLD (.impeccable/surfaces/src-pages-index-astro.md) for the approved hybrid"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-04T10:54:09.068Z",
+        "reason": "agent decision: body face is Inter Tight, pinned in direction contract OWN-WORLD; matched as Inter"
+      }
+    ]
+  }
+}

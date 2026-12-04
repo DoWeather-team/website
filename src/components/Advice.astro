@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const a = t.advice;
+---
+<section id="consigli" class="section" aria-labelledby="advice-title">
+  <div class="wrap layout">
+    <div class="head">
+      <h2 id="advice-title">{a.title}</h2>
+      <p class="lead">{a.lead}</p>
+      <div class="device"><Phone t={t} /></div>
+    </div>
+    <div>
+      <ol class="ledger">
+        {a.items.map((item) => (
+          <li>
+            <p class="who"><Icon name={item.icon} size={18} />{item.who}</p>
+            <div class="cell">
+              <p class="mono k">{a.nowLabel}</p>
+              <p class="now">{item.now}</p>
+            </div>
+            <div class="cell">
+              <p class="mono k">{a.laterLabel}</p>
+              <p class="later">{item.later}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="note sample">{a.sample}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .head { display: grid; gap: 22px; position: sticky; top: 104px; }
+  .device { margin-top: 18px; }
+  .ledger { border-top: 1px solid var(--rule); }
+  .ledger li {
+    display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px;
+    padding-block: clamp(22px, 2.6vw, 32px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .who { font-weight: 500; display: flex; align-items: center; gap: 8px; align-self: start; padding-top: 4px; }
+  .k { color: var(--ink-2); margin-bottom: 8px; }
+  .now, .later { font: 400 clamp(1.6rem, 2.3vw, 2.1rem)/1.04 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+  .later { font-style: italic; }
+  .sample { margin-top: 16px; }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; }
+    .head { position: static; }
+    .device { justify-self: center; }
+  }
+  @media (max-width: 640px) {
+    .ledger li { grid-template-columns: 1fr 1fr; }
+    .who { grid-column: 1 / -1; }
+  }
+</style>

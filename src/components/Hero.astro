@@ -1,0 +1,500 @@
+---
+import Icon from './Icon.astro';
+import SkyDial from './SkyDial.astro';
+import type { Dict } from '../i18n/it';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const tipKeys = ['sunny', 'cloudy', 'rain', 'snow', 'storm'] as const;
+const tipIcons = { sunny: 'bike', cloudy: 'camera', rain: 'umbrella', snow: 'snowflake', storm: 'alert-triangle' };
+const headKeys = ['cloudy', 'rain', 'snow', 'storm'] as const;
+const langs = [
+  { code: 'it', label: 'IT', name: 'Italiano', href: '/' },
+  { code: 'en', label: 'EN', name: 'English', href: '/en/' },
+];
+// One wave crest every 40 units, twice the logo's width so it can slide.
+const wave = 'M-160 4' + ' q10 -4 20 0 t20 0'.repeat(12) + ' V40 H-160 Z';
+---
+<header class="top">
+  <div class="bar">
+    <a class="brand" href={t.path} aria-label="DoWeather">
+      <svg class="logo" viewBox="0 0 112 30" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="logo-ink"><text x="1" y="26">DoWeather</text></clipPath>
+        </defs>
+        <text class="line" x="1" y="26">DoWeather</text>
+        <g clip-path="url(#logo-ink)"><g class="lvl"><path class="wave" d={wave} /></g></g>
+      </svg>
+    </a>
+    <nav id="site-nav" aria-label={t.nav.label}>
+      <ul>
+        <li><a href="#consigli">{t.nav.advice}</a></li>
+        <li><a href="#calendario">{t.nav.calendar}</a></li>
+        <li><a href="#mappe">{t.nav.maps}</a></li>
+        <li><a href="#faq">{t.nav.faq}</a></li>
+      </ul>
+      <span class="pill" aria-hidden="true"></span>
+    </nav>
+    <div class="lang" role="group" aria-label={t.nav.langLabel} data-cur={t.lang}>
+      {langs.map((l) => (
+        <a href={l.href} hreflang={l.code} lang={l.code} aria-label={l.name} aria-current={t.lang === l.code ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </div>
+    <a class="cta" href="mailto:doweatherapp@gmail.com">{t.hero.contact}</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t.nav.open} data-open={t.nav.open} data-close={t.nav.close}>
+      <i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="sky-art" aria-hidden="true">
+    <span class="sun"></span>
+    <img class="moon" src="/sky/moon.webp" alt="" width="640" height="640" decoding="async" loading="lazy" />
+    <img class="cloud ca" src="/sky/cloud-a.webp" alt="" width="900" height="525" decoding="async" fetchpriority="low" />
+    <img class="cloud cb" src="/sky/cloud-b.webp" alt="" width="800" height="450" decoding="async" fetchpriority="low" />
+    <canvas class="birds"></canvas>
+    <canvas class="wx-gl"></canvas>
+  </div>
+
+  <aside class="tip" aria-label={t.wx.tipLabel}>
+    {tipKeys.map((k) => (
+      <div class="slip" data-for={k}>
+        <p class="k mono"><Icon name={tipIcons[k]} size={15} stroke={2} />{t.wx.tips[k].k}</p>
+        <p class="tx">{t.wx.tips[k].text}</p>
+      </div>
+    ))}
+  </aside>
+
+  <div class="wrap stage">
+    <div class="hl">
+      <h1 id="hero-title" class="hs" data-for="sunny">
+        {t.hero.title.map((line, i) => (
+          <span class="l" style={`--i:${i}`}><span>{i === 1 ? <em>{line}</em> : line}</span></span>
+        ))}
+      </h1>
+      {headKeys.map((k) => (
+        <p class="hs alt" data-for={k} aria-hidden="true">
+          {t.wx.heads[k].map((line, i) => (
+            <span class="l" style={`--i:${i}`}><span>{i === 1 ? <em>{line}</em> : line}</span></span>
+          ))}
+        </p>
+      ))}
+    </div>
+    <p class="when mono" data-when>{t.hero.when}</p>
+  </div>
+
+  <div class="wrap horizon">
+    <div class="row">
+      <p class="sub">{t.hero.sub}</p>
+      <p class="soon">
+        <span><Icon name="brand-apple" size={16} />{t.hero.soon} App Store</span>
+        <span><Icon name="brand-android" size={16} />{t.hero.soon} Google Play</span>
+      </p>
+      <a class="act" href="mailto:doweatherapp@gmail.com">{t.hero.contact}<Icon name="arrow-right" size={20} /></a>
+    </div>
+    <SkyDial t={t} />
+  </div>
+</section>
+
+<script>
+  import { startWeather } from '../scripts/weather';
+  import { startNav } from '../scripts/nav';
+  import { startHeadline } from '../scripts/headline-fx';
+  import { startBirds } from '../scripts/birds';
+  startNav();
+  const go = () => { startWeather(); startHeadline(); startBirds(); };
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
+</script>
+
+<style>
+  /* Glass bar floating over the sky: frosted white over the weather, frosted paper over
+     the bulletin. It tightens once the hero is behind you. */
+  .top { position: fixed; top: 12px; left: 0; right: 0; z-index: 30; pointer-events: none; color: var(--sky-ink); }
+  .bar {
+    --glass: rgb(255 255 255 / 0.16);
+    --edge: rgb(255 255 255 / 0.38);
+    pointer-events: auto;
+    position: relative;
+    width: min(100% - 2 * var(--gutter) + 24px, 1080px); margin-inline: auto;
+    display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 8px 0 18px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 60%), var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 32px -18px rgb(8 16 32 / 0.35);
+    transition: width 0.6s var(--ease-out), height 0.6s var(--ease-out), background-color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
+  }
+  :global(html.past-hero) .top { color: var(--ink); }
+  :global(html.past-hero) .bar {
+    --glass: rgb(244 241 234 / 0.82);
+    --edge: rgb(27 26 23 / 0.1);
+    width: min(100% - 2 * var(--gutter) + 24px, 980px);
+    height: 52px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 10px 30px -16px rgb(27 26 23 / 0.28);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .bar { --glass: color-mix(in srgb, var(--sky) 92%, white); }
+    :global(html.past-hero) .bar { --glass: var(--paper); }
+  }
+
+  /* Logo: drawn in ink; on load and on hover water rises inside the letters, wave and all. */
+  .brand { display: block; text-decoration: none; line-height: 0; margin-right: auto; padding: 6px 0; }
+  .logo { display: block; width: 114px; height: auto; overflow: visible; }
+  .logo text { font: 400 30px var(--font-display); letter-spacing: -0.01em; }
+  .logo .line { fill: currentColor; fill-opacity: 0.22; }
+  .logo .wave { fill: currentColor; animation: swell 1.4s linear 3 backwards; }
+  .logo .lvl { transform: translateY(-3px); animation: rise-ink 2s var(--ease-out) 0.3s backwards; }
+  .brand:is(:hover, :focus-visible) .lvl { animation: refill 1.6s var(--ease-out); }
+  .brand:is(:hover, :focus-visible) .wave { animation: swell 1.4s linear 2; }
+  @keyframes swell { from { transform: translateX(-40px); } to { transform: translateX(0); } }
+  @keyframes rise-ink { from { transform: translateY(30px); } }
+  @keyframes refill { 0% { transform: translateY(-3px); } 40% { transform: translateY(28px); } 100% { transform: translateY(-3px); } }
+
+  /* Anchors: a soft pill slides under the hovered or current section. */
+  nav { position: relative; }
+  nav ul { position: relative; z-index: 1; display: flex; gap: 2px; }
+  nav a {
+    display: block; padding: 9px 14px; border-radius: 12px;
+    font-size: 0.9375rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+  }
+  nav a:focus-visible { outline-offset: -2px; }
+  .pill {
+    position: absolute; top: 0; left: 0; height: 100%; width: var(--pw, 0px);
+    translate: var(--px, 0px) 0; opacity: var(--po, 0);
+    border-radius: 12px; background: rgb(255 255 255 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+    transition: translate 0.45s var(--ease-out), width 0.45s var(--ease-out), opacity 0.3s var(--ease-out);
+  }
+  :global(html.past-hero) .pill { background: rgb(27 26 23 / 0.07); box-shadow: none; }
+  :global(html[data-wx='storm']:not(.past-hero)) .pill,
+  :global(html[data-sky='night']:not(.past-hero)) .pill { background: rgb(255 255 255 / 0.14); }
+
+  /* Language: a quiet two-way switch; the thumb sits under the page's language. */
+  .lang {
+    position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    margin-left: 6px; padding: 3px; border-radius: 12px;
+    background: rgb(255 255 255 / 0.14);
+  }
+  :global(html.past-hero) .lang { background: rgb(27 26 23 / 0.06); }
+  .lang::before {
+    content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+    border-radius: 9px; background: rgb(255 255 255 / 0.75);
+    box-shadow: 0 1px 3px rgb(8 16 32 / 0.18);
+    transition: translate 0.5s var(--ease-out);
+  }
+  :global(html[data-wx='storm']:not(.past-hero)) .lang::before,
+  :global(html[data-sky='night']:not(.past-hero)) .lang::before { background: rgb(255 255 255 / 0.2); box-shadow: none; }
+  :global(html.past-hero) .lang::before { background: var(--paper); box-shadow: 0 1px 3px rgb(27 26 23 / 0.2); }
+  .lang[data-cur='en']::before { translate: 100% 0; }
+  .lang a {
+    position: relative; z-index: 1; min-width: 36px; padding: 7px 8px; text-align: center;
+    font: 500 0.75rem/1 var(--font-mono); letter-spacing: 0.08em; text-decoration: none;
+    border-radius: 9px; opacity: 0.6; transition: opacity 0.3s var(--ease-out);
+  }
+  .lang a[aria-current], .lang a:hover { opacity: 1; }
+
+  /* The one action in the bar. */
+  .cta {
+    display: inline-flex; align-items: center; height: 40px; padding: 0 16px; margin-left: 4px;
+    border-radius: 12px; background: var(--sky-ink); color: var(--sky);
+    font-size: 0.9375rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), translate 0.3s var(--ease-out);
+  }
+  .cta:hover { translate: 0 -1px; }
+  :global(html.past-hero) .cta { background: var(--ink); color: var(--paper); }
+
+  .burger { display: none; }
+
+  @media (max-width: 900px) { .cta { display: none; } }
+  @media (max-width: 760px) {
+    .bar { gap: 6px; height: 52px; padding: 0 6px 0 14px; }
+    :global(html.past-hero) .bar { width: min(100% - 2 * var(--gutter) + 24px, 980px); height: 52px; }
+    .logo { width: 104px; }
+    .burger {
+      display: grid; place-content: center; gap: 6px; width: 40px; height: 40px;
+      background: none; border: 0; color: inherit; cursor: pointer; border-radius: 12px;
+    }
+    .burger:hover { background: rgb(255 255 255 / 0.18); }
+    .burger i { display: block; width: 18px; height: 1.5px; background: currentColor; transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out); }
+    .top[data-open] .burger i:first-child { translate: 0 3.75px; rotate: 45deg; }
+    .top[data-open] .burger i:last-child { translate: 0 -3.75px; rotate: -45deg; }
+    .pill { display: none; }
+    nav {
+      display: none;
+      position: absolute; left: -1px; right: -1px; top: calc(100% + 8px);
+      padding: 6px 16px 12px; border-radius: 18px;
+      /* A blur cannot nest inside the bar's own blur, so the sheet is near-solid. */
+      background: color-mix(in srgb, var(--sky) 94%, white);
+      border: 1px solid rgb(255 255 255 / 0.38);
+      box-shadow: 0 24px 48px -24px rgb(8 16 32 / 0.5);
+    }
+    :global(html.past-hero) nav { background: var(--paper); border-color: rgb(27 26 23 / 0.1); }
+    .top[data-open] nav { display: block; }
+    nav ul { display: grid; gap: 0; }
+    nav li { border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+    nav li:last-child { border-bottom: 0; }
+    nav a { padding: 14px 2px; border-radius: 0; font: 400 2rem/1 var(--font-display); animation: drop-in 0.5s var(--ease-out) backwards; }
+    nav li:nth-child(2) a { animation-delay: 0.05s; } nav li:nth-child(3) a { animation-delay: 0.1s; } nav li:nth-child(4) a { animation-delay: 0.15s; }
+    nav a[aria-current] { font-style: italic; }
+    @keyframes drop-in { from { opacity: 0; translate: 0 -10px; } }
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-top: 80px;
+    display: grid; grid-template-rows: 1fr auto;
+    background: var(--sky); color: var(--sky-ink);
+    overflow: clip;
+  }
+
+  /* Sky objects. The sun is light, not a ball: a white-hot core in a warm bloom. */
+  .sky-art { position: absolute; inset: 0; pointer-events: none; }
+  .sun, .moon {
+    position: absolute;
+    left: calc(8% + 84% * var(--sun-t));
+    top: calc(64% - 50% * sin(var(--sun-t) * 180deg));
+    translate: -50% -50%;
+    animation: rise 2.6s var(--ease-out) backwards;
+  }
+  .sun {
+    width: clamp(110px, 13vw, 180px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0 38%, #fffaf0 46%, rgb(255 244 214 / 0.85) 52%, rgb(255 255 255 / 0.35) 60%, rgb(255 255 255 / 0) 72%);
+  }
+  /* Photographic bloom: white light spilling into the sky, not a yellow ring. */
+  .sun::before, .sun::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+  .sun::before { inset: -70%; background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0 14%, rgb(255 255 255 / 0.14) 34%, rgb(255 255 255 / 0) 64%); }
+  .sun::after { inset: -260%; background: radial-gradient(circle, rgb(255 255 255 / 0.16) 0 8%, rgb(255 255 255 / 0) 50%); }
+  .moon { display: none; width: clamp(80px, 9vw, 124px); height: auto; filter: drop-shadow(0 0 28px rgb(255 250 230 / 0.35)) drop-shadow(0 0 80px rgb(200 215 255 / 0.18)); }
+  :global(html[data-sky='night']) .sun { display: none; }
+  :global(html[data-sky='night']) .moon { display: block; }
+  :global(html[data-sky='sunset']) .sun, :global(html[data-sky='dawn']) .sun { background: radial-gradient(circle, #fffdf2 0 36%, #ffe7b8 46%, rgb(255 214 150 / 0.7) 54%, rgb(255 200 140 / 0) 72%); }
+  @keyframes rise { from { translate: -50% 30%; opacity: 0; } }
+
+  .cloud { position: absolute; height: auto; }
+  .ca { width: clamp(420px, 46vw, 780px); right: -6%; top: 6%; }
+  .cb { width: clamp(240px, 26vw, 420px); right: 27%; top: 41%; }
+  /* At dawn and sunset the clouds take the sky's hue, keeping their own light and shade. */
+  :global(html[data-sky='sunset']) .cloud, :global(html[data-sky='dawn']) .cloud { mix-blend-mode: luminosity; filter: brightness(1.08) contrast(1.05); }
+  /* Moonlit: pale and thin, never soot. */
+  :global(html[data-sky='night']) .cloud { mix-blend-mode: screen; filter: saturate(0) brightness(0.75); opacity: 0.3; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .sky-art { animation: lift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes lift { to { translate: 0 -14svh; } }
+      /* Clouds drift at their own rates as the page scrolls: parallax, not a timer. */
+      .ca { animation: drift-a linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      .cb { animation: drift-b linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes drift-a { to { transform: translate(-80px, -4svh); } }
+      @keyframes drift-b { to { transform: translate(50px, 3svh); } }
+    }
+  }
+
+  /* Birds fly behind the weather layer, so the clouds pass in front of them. */
+  .birds { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Demo weather: the WebGL layer takes over the clouds once it has drawn a frame. */
+  .wx-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease-out); }
+  :global(html.wx-gl) .wx-gl { opacity: 1; }
+  :global(html.wx-gl) .cloud { opacity: 0; transition: opacity 0.8s var(--ease-out); }
+  .sun, .sun::before, .sun::after, .moon { transition: opacity 1.6s var(--ease-sky); }
+  :global(html[data-wx='cloudy']) .sun::after { opacity: 0.4; }
+  :global(html[data-wx='cloudy']) .moon { opacity: 0.6; }
+  :global(html:is([data-wx='rain'], [data-wx='snow'], [data-wx='storm'])) :is(.sun, .moon) { opacity: 0; }
+  :global(html:is([data-wx='rain'], [data-wx='storm']):not(.wx-gl)) .cloud { filter: grayscale(1) brightness(0.7); }
+
+  /* The advice slip: what DoWeather would tell you under this sky. Pinned top right,
+     a paper cutting laid on the weather; storms turn it into an alert. */
+  .tip {
+    position: absolute; z-index: 3;
+    top: calc(80px + clamp(8px, 2.5vh, 28px));
+    right: max(var(--gutter), (100% - var(--wrap)) / 2);
+    width: min(330px, 34vw);
+    display: grid;
+  }
+  .slip {
+    grid-area: 1 / 1; align-self: start;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 14px 18px 16px;
+    box-shadow: 0 18px 40px -24px rgb(11 18 32 / 0.55);
+    opacity: 0; visibility: hidden; translate: 0 -8px;
+    transition: opacity 0.6s var(--ease-out), translate 0.7s var(--ease-out), visibility 0s linear 0.6s;
+  }
+  .slip .k { display: flex; align-items: center; gap: 8px; color: var(--ink-2); padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--hair); }
+  .slip .tx { font: 400 1.375rem/1.12 var(--font-display); letter-spacing: -0.005em; text-wrap: balance; }
+  .slip[data-for='storm'] .k { color: var(--ink); background: #f2c94c; margin: -14px -18px 12px; padding: 9px 18px; border-bottom: 1px solid var(--ink); }
+  .slip[data-for='snow'] .k { color: var(--ink); }
+  :global(html:not([data-wx])) .slip[data-for='sunny'],
+  :global(html[data-wx='sunny']) .slip[data-for='sunny'],
+  :global(html[data-wx='cloudy']) .slip[data-for='cloudy'],
+  :global(html[data-wx='rain']) .slip[data-for='rain'],
+  :global(html[data-wx='snow']) .slip[data-for='snow'],
+  :global(html[data-wx='storm']) .slip[data-for='storm'] {
+    opacity: 1; visibility: visible; translate: 0 0;
+    transition: opacity 0.6s var(--ease-out) 0.35s, translate 0.7s var(--ease-out) 0.35s, visibility 0s;
+  }
+
+  .stage { position: relative; z-index: 2; align-self: center; padding-block: clamp(32px, 6vh, 72px); }
+  .when { margin-top: clamp(20px, 3.2vh, 32px); }
+  /* Headline: the H1 is the page's promise; under weather it gives way to a short line
+     for that sky. The H1 stays in the accessibility tree; the weather lines are decoration. */
+  .hl { display: grid; position: relative; }
+  .hs { grid-area: 1 / 1; display: grid; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; line-height: 0.88; }
+  .hs, .hl :global(.hl-fx) { font-size: clamp(3.6rem, 10vw, 6rem); }
+  /* Room under each line for descenders (g, p, q) and beside it for italic overhang; room
+     above it (taken back by the margin) for a lifted letter or a cap of snow. The lines are
+     grid items so that their negative margins add up instead of collapsing. */
+  .hs .l { display: block; overflow-x: visible; overflow-y: clip; padding-block: 0.14em 0.2em; margin-block: -0.14em; }
+  .hs .l > span { display: block; translate: 0 140%; transition: translate 0.9s var(--ease-out); transition-delay: calc(var(--i) * 0.07s); }
+  h1 .l > span { animation: unmask 1.2s var(--ease-out) backwards; animation-delay: calc(0.15s + var(--i) * 0.11s); }
+  .hs .l:nth-child(2) { padding-left: 0.6em; }
+  .hs .l:nth-child(3) { padding-left: 1.2em; }
+  :global(html:not([data-wx])) .hs[data-for='sunny'] .l > span,
+  :global(html[data-wx='sunny']) .hs[data-for='sunny'] .l > span,
+  :global(html[data-wx='cloudy']) .hs[data-for='cloudy'] .l > span,
+  :global(html[data-wx='rain']) .hs[data-for='rain'] .l > span,
+  :global(html[data-wx='snow']) .hs[data-for='snow'] .l > span,
+  :global(html[data-wx='storm']) .hs[data-for='storm'] .l > span { translate: 0 0; transition-delay: calc(0.35s + var(--i) * 0.09s); }
+  @keyframes unmask { from { translate: 0 140%; } }
+
+  /* Headline hover (src/scripts/headline-fx.ts): fine pointers only. The script splits the
+     lines into letters and drives a few numbers on the ones near the pointer:
+     --p proximity, --s snow, --f flash. Letters at rest carry no effect at all. */
+  .hl {
+    --lit-a: 255 246 214; --lit-b: 255 204 104; --lit-c: 242 138 62; --lit-k: 0.78; --halo: 255 208 120;
+    --wet: #cfe4fb; --snow: #ffffff; --snow-edge: 11 31 77; --mist: 255 255 255; --mist-a: 0.9;
+  }
+  /* On the orange skies a gold letter would melt into the field: a paler, tighter light. */
+  :global(html:is([data-sky='dawn'], [data-sky='sunset'])) .hl {
+    --lit-a: 255 254 246; --lit-b: 255 240 204; --lit-c: 255 226 178; --lit-k: 0.38; --halo: 255 244 214;
+  }
+  :global(html[data-sky='night']) .hl {
+    --lit-a: 255 255 255; --lit-b: 206 220 255; --lit-c: 132 160 232; --halo: 190 210 255;
+    --wet: #7f9bd0; --snow-edge: 6 10 20; --mist: 176 192 226; --mist-a: 0.42;
+  }
+  .hl :global(.w) { white-space: nowrap; }
+  /* --k gives each letter back the kerning an inline-block loses. */
+  .hl :global(.ch) { display: inline-block; margin-left: var(--k, 0em); }
+  /* Lit and wet letters are painted through their own shape; the padding (taken back by
+     the margin) keeps ascenders, descenders and italic overhang inside the painted box. */
+  .hl :global(.ch:is(.fx-sunny, .fx-rain)) {
+    padding: 0.32em 0.22em; margin: -0.32em -0.22em -0.32em calc(var(--k, 0em) - 0.22em);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  /* Clear: the letters rise a little and a pool of warm light crosses them. */
+  .hl :global(.ch.fx-sunny) {
+    translate: 0 calc(var(--p) * -0.055em);
+    background-image:
+      radial-gradient(circle 0.95em at var(--lx) var(--ly),
+        rgb(var(--lit-a) / var(--a, 0)) 0%,
+        rgb(var(--lit-b) / var(--a, 0)) 24%,
+        rgb(var(--lit-c) / calc(var(--a, 0) * var(--lit-k))) 56%,
+        rgb(var(--lit-c) / 0) 100%),
+      linear-gradient(var(--sky-ink), var(--sky-ink));
+    filter: drop-shadow(0 0 calc(var(--p) * 0.06em) rgb(var(--halo) / calc(var(--p) * 0.7)));
+  }
+  /* Rain: they hang lower, a little askew, and water gathers in the foot of each stroke. */
+  .hl :global(.ch.fx-rain) {
+    translate: 0 calc(var(--p) * 0.045em); rotate: calc(var(--p) * var(--tilt, 0deg)); transform-origin: 50% 30%;
+    background-image: linear-gradient(180deg,
+      var(--sky-ink) 32%,
+      color-mix(in oklab, var(--sky-ink), var(--wet) calc(var(--p) * 74%)) 65%,
+      color-mix(in oklab, var(--sky-ink), var(--wet) calc(var(--p) * 36%)) 100%);
+  }
+  /* Cloud: veiled and adrift. */
+  .hl :global(.ch.fx-cloudy) {
+    translate: var(--dx, 0) var(--dy, 0);
+    filter: blur(calc(var(--p) * 0.026em)); opacity: calc(1 - var(--p) * 0.34);
+  }
+  /* Snow: a white copy of the letter, slid up behind it, shows only on what faces the sky. */
+  .hl :global(.ch.fx-snow) {
+    text-shadow:
+      0 calc(var(--s) * -0.026em) 0 var(--snow),
+      calc(var(--s) * 0.008em) calc(var(--s) * -0.05em) 0 var(--snow),
+      calc(var(--s) * -0.007em) calc(var(--s) * -0.07em) calc(var(--s) * 0.008em) var(--snow),
+      0 calc(var(--s) * -0.072em) calc(var(--s) * 0.04em) rgb(var(--snow-edge) / calc(var(--s) * 0.45));
+  }
+  /* On paper-coloured letters the snow needs the letter to step back a little. */
+  :global(html[data-sky='night']) .hl :global(.ch.fx-snow) { color: color-mix(in oklab, var(--sky-ink), #7d8cad calc(var(--s) * 55%)); }
+  /* Storm: the air charges (dimmer, trembling), then the strike. */
+  .hl :global(.ch.fx-storm) {
+    translate: var(--jx, 0) var(--jy, 0);
+    color: color-mix(in oklab, color-mix(in oklab, var(--sky-ink), var(--sky) calc(var(--p) * 34%)), #fff calc(var(--f) * 100%));
+    text-shadow: 0 0 calc(var(--f) * 0.07em) rgb(176 208 255 / var(--f));
+  }
+
+  .hl :global(.hl-fx) { position: absolute; inset: 0; z-index: 1; pointer-events: none; line-height: 1; }
+  .hl :global(.hl-fx > *) { position: absolute; }
+  .hl :global(.drop) {
+    width: 0.05em; height: 0.066em; margin-left: -0.025em; transform-origin: 50% 0;
+    border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%;
+    background: radial-gradient(circle at 36% 62%, #fff 0 16%, rgb(214 232 252 / 0.92) 34%, rgb(150 186 232 / 0.82) 100%);
+    box-shadow: 0 0 0 0.5px rgb(11 31 77 / 0.28);
+  }
+  :global(html[data-sky='night']) .hl :global(.drop) {
+    background: radial-gradient(circle at 36% 62%, #fff 0 16%, rgb(120 152 210 / 0.92) 36%, rgb(62 88 150 / 0.92) 100%);
+    box-shadow: 0 0 0 0.5px rgb(8 12 24 / 0.5);
+  }
+  .hl :global(.mist) {
+    left: 0; top: 0; width: 3.4em; height: 1.9em; margin: -0.95em 0 0 -1.7em;
+    display: none; opacity: 0; filter: blur(0.1em);
+    background:
+      radial-gradient(closest-side, rgb(var(--mist) / calc(var(--mist-a) * 0.5)), rgb(var(--mist) / 0)) 0 30% / 62% 78% no-repeat,
+      radial-gradient(closest-side, rgb(var(--mist) / calc(var(--mist-a) * 0.46)), rgb(var(--mist) / 0)) 100% 60% / 66% 84% no-repeat,
+      radial-gradient(closest-side, rgb(var(--mist) / calc(var(--mist-a) * 0.4)), rgb(var(--mist) / 0)) 50% 50% / 54% 100% no-repeat;
+    animation: mist 5s ease-in-out infinite alternate;
+  }
+  .hl :global(.mist.on) { display: block; }
+  :global(html[data-sky='night']) .hl :global(.mist) { mix-blend-mode: screen; }
+  @keyframes mist {
+    from { background-position: 0 30%, 100% 60%, 50% 50%; }
+    to { background-position: 22% 62%, 76% 28%, 40% 46%; }
+  }
+  .hl :global(.bolt) { overflow: visible; fill: none; stroke-linejoin: bevel; -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
+  .hl :global(.bolt .halo) { stroke: rgb(160 196 255 / 0.55); stroke-width: 5; filter: blur(2.5px); }
+  .hl :global(.bolt .core) { stroke: #fff; stroke-width: 1.5; }
+  .hl :global(.zap) {
+    width: 1.5em; height: 1.5em; margin: -0.75em 0 0 -0.75em; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(214 230 255 / 0.5), rgb(190 214 255 / 0.16) 45%, rgb(190 214 255 / 0));
+    mix-blend-mode: screen;
+  }
+
+  .horizon { position: relative; z-index: 2; padding-bottom: 20px; }
+  .row {
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: end; gap: 20px 40px;
+    padding-block: 18px 22px;
+  }
+  .row::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor;
+    transform-origin: left; animation: draw 1.4s var(--ease-out) 0.45s both;
+  }
+  @keyframes draw { from { transform: scaleX(0); } }
+  .sub { font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.45; max-width: 34ch; }
+  .soon { display: grid; gap: 6px; font-size: 0.9375rem; font-weight: 500; }
+  .soon span { display: inline-flex; align-items: center; gap: 8px; }
+  .act {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 400 clamp(1.6rem, 2.4vw, 2rem)/1 var(--font-display);
+    text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 6px;
+  }
+  .act :global(svg) { transition: translate 0.35s var(--ease-out); }
+  .act:hover :global(svg) { translate: 5px 0; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-rows: auto 1fr auto; }
+    .tip { position: relative; top: auto; right: auto; width: auto; margin: 18px var(--gutter) 0; }
+    .slip { padding: 12px 14px 13px; }
+    .slip[data-for='storm'] .k { margin: -12px -14px 10px; padding: 8px 14px; }
+    .slip .tx { font-size: 1.1875rem; }
+    .row { grid-template-columns: 1fr; }
+    .ca { width: 92vw; right: -55%; top: -8%; }
+    .cb { width: 64vw; right: -20%; top: auto; bottom: 46%; }
+    .sun { width: 96px; top: 6%; left: 74%; }
+    .moon { width: 64px; top: 6%; left: 80%; }
+    .hs .l:nth-child(2), .hs .l:nth-child(3) { padding-left: 0; }
+  }
+</style>
